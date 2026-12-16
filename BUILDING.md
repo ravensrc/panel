@@ -13,7 +13,7 @@ npm ci
 php artisan serve --host=127.0.0.1
 ```
 
-The MySQL and MariaDB schema files must stay in sync. Laravel looks up the snapshot by connection name. Install the `mysql` client before the first migration.
+The MySQL and MariaDB schema files must stay in sync. Laravel looks up the snapshot by connection name. Before the first migration, install the matching command-line client (`mysql` for MySQL or `mariadb` for MariaDB).
 
 Run `npm run dev` in another terminal. Open the Panel at APP_URL. Laravel reads public/hot and uses React Fast Refresh. Stop Vite before testing a production build. Remove a stale public/hot after an interrupted development session. Keep the development server on loopback.
 
