@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faDatabase, faEye, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
+import Glyph from '@/components/elements/Icon';
+import { DatabaseIcon, EyeIcon, Trash2Icon } from 'lucide-react';
 import Modal from '@/components/elements/Modal';
 import { Form, Formik, FormikHelpers } from 'formik';
 import Field from '@/components/elements/Field';
@@ -141,7 +141,7 @@ export default ({ database, className }: Props) => {
             </Modal>
             <GreyRowBox $hoverable={false} className={className} css={tw`mb-2`}>
                 <div css={tw`hidden md:block`}>
-                    <FontAwesomeIcon icon={faDatabase} fixedWidth />
+                    <Glyph icon={DatabaseIcon} />
                 </div>
                 <div css={tw`flex-1 ml-4`}>
                     <CopyOnClick text={database.name}>
@@ -165,12 +165,17 @@ export default ({ database, className }: Props) => {
                     <p css={tw`mt-1 text-2xs text-neutral-500 uppercase select-none`}>Username</p>
                 </div>
                 <div css={tw`ml-8`}>
-                    <Button isSecondary css={tw`mr-2`} onClick={() => setConnectionVisible(true)}>
-                        <FontAwesomeIcon icon={faEye} fixedWidth />
+                    <Button
+                        aria-label='View connection details'
+                        isSecondary
+                        css={tw`mr-2`}
+                        onClick={() => setConnectionVisible(true)}
+                    >
+                        <Glyph icon={EyeIcon} />
                     </Button>
                     <Can action={'database.delete'}>
-                        <Button color={'red'} isSecondary onClick={() => setVisible(true)}>
-                            <FontAwesomeIcon icon={faTrashAlt} fixedWidth />
+                        <Button aria-label='Delete' color={'red'} isSecondary onClick={() => setVisible(true)}>
+                            <Glyph icon={Trash2Icon} />
                         </Button>
                     </Can>
                 </div>

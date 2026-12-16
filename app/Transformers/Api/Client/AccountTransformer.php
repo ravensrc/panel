@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Transformers\Api\Client;
+namespace ravensrc\Transformers\Api\Client;
 
-use Pterodactyl\Models\User;
+use ravensrc\Models\User;
 
 class AccountTransformer extends BaseClientTransformer
 {

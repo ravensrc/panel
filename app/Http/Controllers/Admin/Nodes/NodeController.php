@@ -1,12 +1,12 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Admin\Nodes;
+namespace ravensrc\Http\Controllers\Admin\Nodes;
 
 use Illuminate\View\View;
+use ravensrc\Models\Node;
 use Illuminate\Http\Request;
-use Pterodactyl\Models\Node;
 use Spatie\QueryBuilder\QueryBuilder;
-use Pterodactyl\Http\Controllers\Controller;
+use ravensrc\Http\Controllers\Controller;
 
 class NodeController extends Controller
 {
@@ -16,7 +16,7 @@ class NodeController extends Controller
     public function index(Request $request): View
     {
         $nodes = QueryBuilder::for(
-            Node::query()->with('location')->withCount('servers')
+            Node::query()->with('location')->withCount('servers')->withSum('servers', 'memory')->withSum('servers', 'disk')->withSum('servers', 'cpu')
         )
             ->allowedFilters(['uuid', 'name'])
             ->allowedSorts(['id'])

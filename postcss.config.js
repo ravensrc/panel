@@ -11,6 +11,7 @@ module.exports = {
         require('postcss-preset-env')({
             features: {
                 'nesting-rules': false,
+                'is-pseudo-class': false,
             },
         }),
     ],

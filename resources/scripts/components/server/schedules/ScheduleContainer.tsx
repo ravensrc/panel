@@ -1,3 +1,5 @@
+import { CalendarClock as SectionIcon } from 'lucide-react';
+import ResourceIndex from '@/components/elements/ResourceIndex';
 import React, { useEffect, useState } from 'react';
 import getServerSchedules from '@/api/server/schedules/getServerSchedules';
 import { ServerContext } from '@/state/server';
@@ -39,39 +41,54 @@ export default () => {
 
     return (
         <ServerContentBlock title={'Schedules'}>
+            <div className='resource-intro'>
+                <SectionIcon size={22} />
+                <div>
+                    <h2>Automated tasks</h2>
+                    <p>
+                        Run commands, backups or power actions on a schedule. Each schedule can contain a sequence of
+                        tasks.
+                    </p>
+                </div>
+                <Can action={'schedule.create'}>
+                    <div css={tw`flex justify-end`}>
+                        <EditScheduleModal visible={visible} onModalDismissed={() => setVisible(false)} />
+                        <Button type={'button'} onClick={() => setVisible(true)}>
+                            Create schedule
+                        </Button>
+                    </div>
+                </Can>
+            </div>
             <FlashMessageRender byKey={'schedules'} css={tw`mb-4`} />
             {!schedules.length && loading ? (
                 <Spinner size={'large'} centered />
             ) : (
                 <>
                     {schedules.length === 0 ? (
-                        <p css={tw`text-sm text-center text-neutral-300`}>
-                            There are no schedules configured for this server.
-                        </p>
+                        <p className='empty-state'>There are no schedules configured for this server.</p>
                     ) : (
-                        schedules.map((schedule) => (
-                            <GreyRowBox
-                                as={'a'}
-                                key={schedule.id}
-                                href={`${match.url}/${schedule.id}`}
-                                css={tw`cursor-pointer mb-2 flex-wrap`}
-                                onClick={(e: any) => {
-                                    e.preventDefault();
-                                    history.push(`${match.url}/${schedule.id}`);
-                                }}
-                            >
-                                <ScheduleRow schedule={schedule} />
-                            </GreyRowBox>
-                        ))
+                        <ResourceIndex
+                            items={schedules}
+                            label='schedules'
+                            describe={(s) => s.name}
+                            detail={schedules.filter((s) => s.isActive).length + ' enabled'}
+                        >
+                            {(schedule) => (
+                                <GreyRowBox
+                                    as={'a'}
+                                    key={schedule.id}
+                                    href={`${match.url}/${schedule.id}`}
+                                    css={tw`cursor-pointer mb-2 flex-wrap`}
+                                    onClick={(e: any) => {
+                                        e.preventDefault();
+                                        history.push(`${match.url}/${schedule.id}`);
+                                    }}
+                                >
+                                    <ScheduleRow schedule={schedule} />
+                                </GreyRowBox>
+                            )}
+                        </ResourceIndex>
                     )}
-                    <Can action={'schedule.create'}>
-                        <div css={tw`mt-8 flex justify-end`}>
-                            <EditScheduleModal visible={visible} onModalDismissed={() => setVisible(false)} />
-                            <Button type={'button'} onClick={() => setVisible(true)}>
-                                Create schedule
-                            </Button>
-                        </div>
-                    </Can>
                 </>
             )}
         </ServerContentBlock>

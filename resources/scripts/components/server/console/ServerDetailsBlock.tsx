@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-    faClock,
-    faCloudDownloadAlt,
-    faCloudUploadAlt,
-    faHdd,
-    faMemory,
-    faMicrochip,
-    faWifi,
-} from '@fortawesome/free-solid-svg-icons';
+    ClockIcon,
+    CloudDownloadIcon,
+    CloudUploadIcon,
+    HardDriveIcon,
+    MemoryStickIcon,
+    CpuIcon,
+    WifiIcon,
+} from 'lucide-react';
 import { bytesToString, ip, mbToBytes } from '@/lib/formatters';
 import { ServerContext } from '@/state/server';
 import { SocketEvent, SocketRequest } from '@/components/server/events';
@@ -15,7 +15,6 @@ import UptimeDuration from '@/components/server/UptimeDuration';
 import StatBlock from '@/components/server/console/StatBlock';
 import useWebsocketEvent from '@/plugins/useWebsocketEvent';
 import classNames from 'classnames';
-import { capitalize } from '@/lib/strings';
 
 type Stats = Record<'memory' | 'cpu' | 'disk' | 'uptime' | 'rx' | 'tx', number>;
 
@@ -40,6 +39,7 @@ const Limit = ({ limit, children }: { limit: string | null; children: React.Reac
 );
 
 const ServerDetailsBlock = ({ className }: { className?: string }) => {
+    const [received, mark] = useState(false);
     const [stats, setStats] = useState<Stats>({ memory: 0, cpu: 0, disk: 0, uptime: 0, tx: 0, rx: 0 });
 
     const status = ServerContext.useStoreState((state) => state.status.value);
@@ -78,6 +78,7 @@ const ServerDetailsBlock = ({ className }: { className?: string }) => {
             return;
         }
 
+        mark(true);
         setStats({
             memory: stats.memory_bytes,
             cpu: stats.cpu_absolute,
@@ -89,49 +90,69 @@ const ServerDetailsBlock = ({ className }: { className?: string }) => {
     });
 
     return (
-        <div className={classNames('grid grid-cols-6 gap-2 md:gap-4', className)}>
-            <StatBlock icon={faWifi} title={'Address'} copyOnClick={allocation}>
+        <div className={classNames('grid grid-cols-6 gap-2', className)}>
+            <StatBlock icon={WifiIcon} title={'Address'} copyOnClick={allocation}>
                 {allocation}
             </StatBlock>
             <StatBlock
-                icon={faClock}
+                icon={ClockIcon}
                 title={'Uptime'}
                 color={getBackgroundColor(status === 'running' ? 0 : status !== 'offline' ? 9 : 10, 10)}
             >
-                {status === null ? (
-                    'Offline'
-                ) : stats.uptime > 0 ? (
+                {!connected || !received || status === null ? (
+                    'Waiting'
+                ) : status !== 'offline' && stats.uptime > 0 ? (
                     <UptimeDuration uptime={stats.uptime / 1000} />
                 ) : (
-                    capitalize(status)
+                    <span aria-label='No uptime'>&mdash;</span>
                 )}
             </StatBlock>
-            <StatBlock icon={faMicrochip} title={'CPU Load'} color={getBackgroundColor(stats.cpu, limits.cpu)}>
-                {status === 'offline' ? (
-                    <span className={'text-gray-400'}>Offline</span>
+            <StatBlock icon={CpuIcon} title={'CPU Load'} color={getBackgroundColor(stats.cpu, limits.cpu)}>
+                {!connected || !received ? (
+                    'Waiting'
+                ) : status === 'offline' ? (
+                    <span aria-label='No measurement'>&mdash;</span>
                 ) : (
                     <Limit limit={textLimits.cpu}>{stats.cpu.toFixed(2)}%</Limit>
                 )}
             </StatBlock>
             <StatBlock
-                icon={faMemory}
+                icon={MemoryStickIcon}
                 title={'Memory'}
                 color={getBackgroundColor(stats.memory / 1024, limits.memory * 1024)}
             >
-                {status === 'offline' ? (
-                    <span className={'text-gray-400'}>Offline</span>
+                {!connected || !received ? (
+                    'Waiting'
+                ) : status === 'offline' ? (
+                    <span aria-label='No measurement'>&mdash;</span>
                 ) : (
                     <Limit limit={textLimits.memory}>{bytesToString(stats.memory)}</Limit>
                 )}
             </StatBlock>
-            <StatBlock icon={faHdd} title={'Disk'} color={getBackgroundColor(stats.disk / 1024, limits.disk * 1024)}>
-                <Limit limit={textLimits.disk}>{bytesToString(stats.disk)}</Limit>
+            <StatBlock
+                icon={HardDriveIcon}
+                title={'Disk'}
+                color={getBackgroundColor(stats.disk / 1024, limits.disk * 1024)}
+            >
+                {connected && received ? <Limit limit={textLimits.disk}>{bytesToString(stats.disk)}</Limit> : 'Waiting'}
             </StatBlock>
-            <StatBlock icon={faCloudDownloadAlt} title={'Network (Inbound)'}>
-                {status === 'offline' ? <span className={'text-gray-400'}>Offline</span> : bytesToString(stats.rx)}
+            <StatBlock icon={CloudDownloadIcon} title={'Network (Inbound)'}>
+                {!connected || !received ? (
+                    'Waiting'
+                ) : status === 'offline' ? (
+                    <span aria-label='No measurement'>&mdash;</span>
+                ) : (
+                    bytesToString(stats.rx)
+                )}
             </StatBlock>
-            <StatBlock icon={faCloudUploadAlt} title={'Network (Outbound)'}>
-                {status === 'offline' ? <span className={'text-gray-400'}>Offline</span> : bytesToString(stats.tx)}
+            <StatBlock icon={CloudUploadIcon} title={'Network (Outbound)'}>
+                {!connected || !received ? (
+                    'Waiting'
+                ) : status === 'offline' ? (
+                    <span aria-label='No measurement'>&mdash;</span>
+                ) : (
+                    bytesToString(stats.tx)
+                )}
             </StatBlock>
         </div>
     );

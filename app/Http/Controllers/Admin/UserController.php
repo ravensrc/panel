@@ -1,26 +1,26 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Admin;
+namespace ravensrc\Http\Controllers\Admin;
 
 use Illuminate\View\View;
+use ravensrc\Models\User;
+use ravensrc\Models\Model;
 use Illuminate\Http\Request;
-use Pterodactyl\Models\User;
-use Pterodactyl\Models\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Http\RedirectResponse;
 use Prologue\Alerts\AlertsMessageBag;
 use Spatie\QueryBuilder\QueryBuilder;
+use ravensrc\Exceptions\DisplayException;
+use ravensrc\Http\Controllers\Controller;
 use Illuminate\View\Factory as ViewFactory;
-use Pterodactyl\Exceptions\DisplayException;
-use Pterodactyl\Http\Controllers\Controller;
+use ravensrc\Services\Users\UserUpdateService;
+use ravensrc\Traits\Helpers\AvailableLanguages;
 use Illuminate\Contracts\Translation\Translator;
-use Pterodactyl\Services\Users\UserUpdateService;
-use Pterodactyl\Traits\Helpers\AvailableLanguages;
-use Pterodactyl\Services\Users\UserCreationService;
-use Pterodactyl\Services\Users\UserDeletionService;
-use Pterodactyl\Http\Requests\Admin\UserFormRequest;
-use Pterodactyl\Http\Requests\Admin\NewUserFormRequest;
-use Pterodactyl\Contracts\Repository\UserRepositoryInterface;
+use ravensrc\Services\Users\UserCreationService;
+use ravensrc\Services\Users\UserDeletionService;
+use ravensrc\Http\Requests\Admin\UserFormRequest;
+use ravensrc\Http\Requests\Admin\NewUserFormRequest;
+use ravensrc\Contracts\Repository\UserRepositoryInterface;
 
 class UserController extends Controller
 {
@@ -46,12 +46,7 @@ class UserController extends Controller
     public function index(Request $request): View
     {
         $users = QueryBuilder::for(
-            User::query()->select('users.*')
-                ->selectRaw('COUNT(DISTINCT(subusers.id)) as subuser_of_count')
-                ->selectRaw('COUNT(DISTINCT(servers.id)) as servers_count')
-                ->leftJoin('subusers', 'subusers.user_id', '=', 'users.id')
-                ->leftJoin('servers', 'servers.owner_id', '=', 'users.id')
-                ->groupBy('users.id')
+            User::query()->withCount(['servers', 'subuserOf'])
         )
             ->allowedFilters(['username', 'email', 'uuid'])
             ->defaultSort('-root_admin')
@@ -116,8 +111,8 @@ class UserController extends Controller
     /**
      * Update a user on the system.
      *
-     * @throws \Pterodactyl\Exceptions\Model\DataValidationException
-     * @throws \Pterodactyl\Exceptions\Repository\RecordNotFoundException
+     * @throws \ravensrc\Exceptions\Model\DataValidationException
+     * @throws \ravensrc\Exceptions\Repository\RecordNotFoundException
      */
     public function update(UserFormRequest $request, User $user): RedirectResponse
     {
@@ -135,22 +130,10 @@ class UserController extends Controller
      */
     public function json(Request $request): Model|Collection
     {
-        $users = QueryBuilder::for(User::query())->allowedFilters(['email'])->paginate(25);
-
-        // Handle single user requests.
         if ($request->query('user_id')) {
-            $user = User::query()->findOrFail($request->input('user_id'));
-            // @phpstan-ignore-next-line property.notFound
-            $user->md5 = md5(strtolower($user->email));
-
-            return $user;
+            return User::query()->findOrFail($request->input('user_id'));
         }
 
-        return $users->map(function ($item) {
-            // @phpstan-ignore-next-line property.notFound
-            $item->md5 = md5(strtolower($item->email));
-
-            return $item;
-        });
+        return QueryBuilder::for(User::query())->allowedFilters(['email'])->paginate(25)->getCollection();
     }
 }

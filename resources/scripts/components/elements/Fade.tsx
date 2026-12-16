@@ -1,47 +1,23 @@
 import React from 'react';
-import tw from 'twin.macro';
-import styled from 'styled-components/macro';
-import CSSTransition, { CSSTransitionProps } from 'react-transition-group/CSSTransition';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { transition } from '@/motion';
 
-interface Props extends Omit<CSSTransitionProps, 'timeout' | 'classNames'> {
-    timeout: number;
+type Props = React.PropsWithChildren<{ in?: boolean; appear?: boolean; onExited?: () => void }>;
+export default function Fade({ in: visible = true, appear = true, children, onExited }: Props) {
+    const reduced = useReducedMotion();
+    return (
+        <AnimatePresence initial={appear && !reduced} onExitComplete={onExited}>
+            {visible && (
+                <motion.div
+                    key='content'
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, pointerEvents: 'none' }}
+                    transition={reduced ? { duration: 0 } : transition}
+                >
+                    {children}
+                </motion.div>
+            )}
+        </AnimatePresence>
+    );
 }
-
-const Container = styled.div<{ timeout: number }>`
-    .fade-enter,
-    .fade-exit,
-    .fade-appear {
-        will-change: opacity;
-    }
-
-    .fade-enter,
-    .fade-appear {
-        ${tw`opacity-0`};
-
-        &.fade-enter-active,
-        &.fade-appear-active {
-            ${tw`opacity-100 transition-opacity ease-in`};
-            transition-duration: ${(props) => props.timeout}ms;
-        }
-    }
-
-    .fade-exit {
-        ${tw`opacity-100`};
-
-        &.fade-exit-active {
-            ${tw`opacity-0 transition-opacity ease-in`};
-            transition-duration: ${(props) => props.timeout}ms;
-        }
-    }
-`;
-
-const Fade: React.FC<Props> = ({ timeout, children, ...props }) => (
-    <Container timeout={timeout}>
-        <CSSTransition timeout={timeout} classNames={'fade'} {...props}>
-            {children}
-        </CSSTransition>
-    </Container>
-);
-Fade.displayName = 'Fade';
-
-export default Fade;

@@ -1,10 +1,10 @@
 <?php
 
-namespace Pterodactyl\Exceptions\Service\Database;
+namespace ravensrc\Exceptions\Service\Database;
 
-use Pterodactyl\Exceptions\PterodactylException;
+use ravensrc\Exceptions\ravensrcException;
 
-class DatabaseClientFeatureNotEnabledException extends PterodactylException
+class DatabaseClientFeatureNotEnabledException extends ravensrcException
 {
     public function __construct()
     {

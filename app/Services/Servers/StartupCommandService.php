@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Services\Servers;
+namespace ravensrc\Services\Servers;
 
-use Pterodactyl\Models\Server;
+use ravensrc\Models\Server;
 
 class StartupCommandService
 {

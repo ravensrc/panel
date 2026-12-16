@@ -1,3 +1,5 @@
+import { Network as SectionIcon } from 'lucide-react';
+import ResourceIndex from '@/components/elements/ResourceIndex';
 import React, { useEffect, useState } from 'react';
 import Spinner from '@/components/elements/Spinner';
 import { useFlashKey } from '@/plugins/useFlash';
@@ -52,29 +54,44 @@ const NetworkContainer = () => {
 
     return (
         <ServerContentBlock showFlashKey={'server:network'} title={'Network'}>
+            <div className='resource-intro'>
+                <SectionIcon size={22} />
+                <div>
+                    <h2>Ports and addresses</h2>
+                    <p>
+                        The primary allocation is the default connection address. Keep notes on how each additional port
+                        is used.
+                    </p>
+                </div>
+                {data && allocationLimit > 0 && (
+                    <Can action={'allocation.create'}>
+                        <SpinnerOverlay visible={loading} />
+                        <div css={tw`sm:flex items-center justify-end`}>
+                            {allocationLimit > data.length && (
+                                <Button css={tw`w-full sm:w-auto`} color={'primary'} onClick={onCreateAllocation}>
+                                    Create Allocation
+                                </Button>
+                            )}
+                        </div>
+                    </Can>
+                )}
+            </div>
             {!data ? (
                 <Spinner size={'large'} centered />
             ) : (
                 <>
-                    {data.map((allocation) => (
-                        <AllocationRow key={`${allocation.ip}:${allocation.port}`} allocation={allocation} />
-                    ))}
-                    {allocationLimit > 0 && (
-                        <Can action={'allocation.create'}>
-                            <SpinnerOverlay visible={loading} />
-                            <div css={tw`mt-6 sm:flex items-center justify-end`}>
-                                <p css={tw`text-sm text-neutral-300 mb-4 sm:mr-6 sm:mb-0`}>
-                                    You are currently using {data.length} of {allocationLimit} allowed allocations for
-                                    this server.
-                                </p>
-                                {allocationLimit > data.length && (
-                                    <Button css={tw`w-full sm:w-auto`} color={'primary'} onClick={onCreateAllocation}>
-                                        Create Allocation
-                                    </Button>
-                                )}
-                            </div>
-                        </Can>
-                    )}
+                    {
+                        <ResourceIndex
+                            items={data}
+                            label='allocations'
+                            describe={(a) => (a.alias || a.ip) + ':' + a.port + ' ' + (a.notes || '')}
+                            limit={allocationLimit}
+                        >
+                            {(allocation) => (
+                                <AllocationRow key={`${allocation.ip}:${allocation.port}`} allocation={allocation} />
+                            )}
+                        </ResourceIndex>
+                    }
                 </>
             )}
         </ServerContentBlock>

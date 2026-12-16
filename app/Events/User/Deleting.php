@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Events\User;
+namespace ravensrc\Events\User;
 
-use Pterodactyl\Models\User;
-use Pterodactyl\Events\Event;
+use ravensrc\Models\User;
+use ravensrc\Events\Event;
 use Illuminate\Queue\SerializesModels;
 
 class Deleting extends Event

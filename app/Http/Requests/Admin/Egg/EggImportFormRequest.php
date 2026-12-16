@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Http\Requests\Admin\Egg;
+namespace ravensrc\Http\Requests\Admin\Egg;
 
-use Pterodactyl\Http\Requests\Admin\AdminFormRequest;
+use ravensrc\Http\Requests\Admin\AdminFormRequest;
 
 class EggImportFormRequest extends AdminFormRequest
 {
@@ -13,7 +13,7 @@ class EggImportFormRequest extends AdminFormRequest
         ];
 
         if ($this->method() !== 'PUT') {
-            $rules['import_to_nest'] = 'bail|required|integer|exists:nests,id';
+            $rules['import_to_nest'] = 'bail|nullable|integer|exists:nests,id';
         }
 
         return $rules;

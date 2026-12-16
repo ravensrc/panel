@@ -1,12 +1,12 @@
 <?php
 
-namespace Pterodactyl\Services\Nodes;
+namespace ravensrc\Services\Nodes;
 
 use Ramsey\Uuid\Uuid;
+use ravensrc\Models\Node;
 use Illuminate\Support\Str;
-use Pterodactyl\Models\Node;
 use Illuminate\Contracts\Encryption\Encrypter;
-use Pterodactyl\Contracts\Repository\NodeRepositoryInterface;
+use ravensrc\Contracts\Repository\NodeRepositoryInterface;
 
 class NodeCreationService
 {
@@ -20,7 +20,7 @@ class NodeCreationService
     /**
      * Create a new node on the panel.
      *
-     * @throws \Pterodactyl\Exceptions\Model\DataValidationException
+     * @throws \ravensrc\Exceptions\Model\DataValidationException
      */
     public function handle(array $data): Node
     {

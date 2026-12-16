@@ -1,76 +1,36 @@
-# Pterodactyl Panel - Docker Image
-This is a ready to use docker image for the panel.
+# RavenSRC Panel with Docker
 
-## Requirements
-This docker image requires some additional software to function. The software can either be provided in other containers (see the [docker-compose.yml](https://github.com/pterodactyl/panel/blob/develop/docker-compose.example.yml) as an example) or as existing instances.
+The [example Compose file](../../docker-compose.example.yml) runs the Panel, MariaDB and Redis. Install [Wings](https://github.com/RavenSRC/Wings) separately on each game server host.
 
-A mysql database is required. We recommend the stock [MariaDB Image](https://hub.docker.com/_/mariadb/) image if you prefer to run it in a docker container. As a non-containerized option we recommend mariadb.
+## First start
 
-A caching software is required as well. We recommend the stock [Redis Image](https://hub.docker.com/_/redis/) image. You can choose any of the [supported options](#cache-drivers).
+From the repository root on a Linux host with Docker Compose, copy the example to a private local file.
 
-You can provide additional settings using a custom `.env` file or by setting the appropriate environment variables in the docker-compose file.
-
-## Setup
-
-Start the docker container and the required dependencies (either provide existing ones or start containers as well, see the [docker-compose.yml](https://github.com/pterodactyl/panel/blob/develop/docker-compose.example.yml) file as an example.
-
-After the startup is complete you'll need to create a user.
-If you are running the docker container without docker-compose, use:
-```
-docker exec -it <container id> php artisan p:user:make
-```
-If you are using docker compose use
-```
-docker compose exec panel php artisan p:user:make
+```sh
+cp docker-compose.example.yml docker-compose.local.yml
+chmod 600 docker-compose.local.yml
 ```
 
-## Environment Variables
-There are multiple environment variables to configure the panel when not providing your own `.env` file, see the following table for details on each available option.
+Edit `docker-compose.local.yml` before starting the containers.
 
-Note: If your `APP_URL` starts with `https://` you need to provide an `LE_EMAIL` as well so Certificates can be generated.
+- Replace both database passwords with different random values. Keep the `&db-password` anchor so the Panel uses the same password as MariaDB.
+- Set `APP_URL` to the public address without a trailing slash. For built-in HTTPS, use an HTTPS URL, point the domain at this host, allow ports 80 and 443 and set `LE_EMAIL` before the first start.
+- Set `APP_TIMEZONE`, `APP_SERVICE_AUTHOR` and `MAIL_FROM_ADDRESS`. Replace the sample SMTP settings with your provider’s host, port, encryption and credentials. The example does not include a mail server.
+- To build from this checkout before a registry image is available, replace the Panel service’s `image: ghcr.io/ravensrc/panel:latest` line with `build: .` and leave the database and cache images unchanged.
 
-| Variable            | Description                                                                    | Required |
-| ------------------- | ------------------------------------------------------------------------------ | -------- |
-| `APP_URL`           | The URL the panel will be reachable with (including protocol)                  | yes      |
-| `APP_TIMEZONE`      | The timezone to use for the panel                                              | yes      |
-| `LE_EMAIL`          | The email used for letsencrypt certificate generation                          | yes      |
-| `DB_HOST`           | The host of the mysql instance                                                 | yes      |
-| `DB_PORT`           | The port of the mysql instance                                                 | yes      |
-| `DB_DATABASE`       | The name of the mysql database                                                 | yes      |
-| `DB_USERNAME`       | The mysql user                                                                 | yes      |
-| `DB_PASSWORD`       | The mysql password for the specified user                                      | yes      |
-| `CACHE_DRIVER`      | The cache driver        (see [Cache drivers](#cache-drivers) for detais)       | yes      |
-| `SESSION_DRIVER`    |                                                                                | yes      |
-| `QUEUE_DRIVER`      |                                                                                | yes      |
-| `REDIS_HOST`        | The hostname or IP address of the redis database                               | yes      |
-| `REDIS_PASSWORD`    | The password used to secure the redis database                                 | maybe    |
-| `REDIS_PORT`        | The port the redis database is using on the host                               | maybe    |
-| `MAIL_DRIVER`       | The email driver (see [Mail drivers](#mail-drivers) for details)               | yes      |
-| `MAIL_FROM`         | The email that should be used as the sender email                              | yes      |
-| `MAIL_HOST`         | The host of your mail driver instance                                          | maybe    |
-| `MAIL_PORT`         | The port of your mail driver instance                                          | maybe    |
-| `MAIL_USERNAME`     | The username for your mail driver                                              | maybe    |
-| `MAIL_PASSWORD`     | The password for your mail driver                                              | maybe    |
+```sh
+docker compose -f docker-compose.local.yml up -d --build
+docker compose -f docker-compose.local.yml logs -f panel
+```
 
+Startup generates the application key and salt, runs migrations and seeds the database. Once the Panel starts, press Ctrl+C to leave the logs. Create the first administrator and sign in at your configured URL.
 
-### Cache drivers
-You can choose between different cache drivers depending on what you prefer.
-We recommend redis when using docker as it can be started in a container easily.
+```sh
+docker compose -f docker-compose.local.yml exec panel php artisan p:user:make
+```
 
-| Driver   | Description                          | Required variables                                     |
-| -------- | ------------------------------------ | ------------------------------------------------------ |
-| redis    | host where redis is running          | `REDIS_HOST`                                           |
-| redis    | port redis is running on             | `REDIS_PORT`                                           |
-| redis    | redis database password              | `REDIS_PASSWORD`                                       |
+## Backups and upgrades
 
-### Mail drivers
-You can choose between different mail drivers according to your needs.
-Every driver requires `MAIL_FROM` to be set.
+Back up the database, local Compose file, `/srv/ravensrc/var/.env` and `/srv/ravensrc/private` together before upgrading. Keep the original application key to decrypt stored credentials. The private directory holds avatars and egg artwork.
 
-| Driver   | Description                          | Required variables                                            |
-| -------- | ------------------------------------ | ------------------------------------------------------------- |
-| mail     | uses the installed php mail          |                                                               |
-| mandrill | [Mandrill](http://www.mandrill.com/) | `MAIL_USERNAME`                                               |
-| postmark | [Postmark](https://postmarkapp.com/) | `MAIL_USERNAME`                                               |
-| mailgun  | [Mailgun](https://www.mailgun.com/)  | `MAIL_USERNAME`, `MAIL_HOST`                                  |
-| smtp     | Any SMTP server can be configured    | `MAIL_USERNAME`, `MAIL_HOST`, `MAIL_PASSWORD`, `MAIL_PORT`    |
+If an older container has no private volume, copy `/app/storage/app/private` out before replacing it. Restore its contents into the new mount with ownership matching the container’s nginx user.

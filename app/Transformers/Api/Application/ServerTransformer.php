@@ -1,13 +1,13 @@
 <?php
 
-namespace Pterodactyl\Transformers\Api\Application;
+namespace ravensrc\Transformers\Api\Application;
 
-use Pterodactyl\Models\Server;
+use ravensrc\Models\Server;
 use League\Fractal\Resource\Item;
 use League\Fractal\Resource\Collection;
+use ravensrc\Services\Acl\Api\AdminAcl;
 use League\Fractal\Resource\NullResource;
-use Pterodactyl\Services\Acl\Api\AdminAcl;
-use Pterodactyl\Services\Servers\EnvironmentService;
+use ravensrc\Services\Servers\EnvironmentService;
 
 class ServerTransformer extends BaseTransformer
 {
@@ -95,7 +95,7 @@ class ServerTransformer extends BaseTransformer
     /**
      * Return a generic array of allocations for this server.
      *
-     * @throws \Pterodactyl\Exceptions\Transformer\InvalidTransformerLevelException
+     * @throws \ravensrc\Exceptions\Transformer\InvalidTransformerLevelException
      */
     public function includeAllocations(Server $server): Collection|NullResource
     {
@@ -111,7 +111,7 @@ class ServerTransformer extends BaseTransformer
     /**
      * Return a generic array of data about subusers for this server.
      *
-     * @throws \Pterodactyl\Exceptions\Transformer\InvalidTransformerLevelException
+     * @throws \ravensrc\Exceptions\Transformer\InvalidTransformerLevelException
      */
     public function includeSubusers(Server $server): Collection|NullResource
     {
@@ -127,7 +127,7 @@ class ServerTransformer extends BaseTransformer
     /**
      * Return a generic array of data about subusers for this server.
      *
-     * @throws \Pterodactyl\Exceptions\Transformer\InvalidTransformerLevelException
+     * @throws \ravensrc\Exceptions\Transformer\InvalidTransformerLevelException
      */
     public function includeUser(Server $server): Item|NullResource
     {
@@ -143,10 +143,13 @@ class ServerTransformer extends BaseTransformer
     /**
      * Return a generic array with nest information for this server.
      *
-     * @throws \Pterodactyl\Exceptions\Transformer\InvalidTransformerLevelException
+     * @throws \ravensrc\Exceptions\Transformer\InvalidTransformerLevelException
      */
     public function includeNest(Server $server): Item|NullResource
     {
+        if (!$server->nest_id) {
+            return $this->null();
+        }
         if (!$this->authorize(AdminAcl::RESOURCE_NESTS)) {
             return $this->null();
         }
@@ -159,7 +162,7 @@ class ServerTransformer extends BaseTransformer
     /**
      * Return a generic array with egg information for this server.
      *
-     * @throws \Pterodactyl\Exceptions\Transformer\InvalidTransformerLevelException
+     * @throws \ravensrc\Exceptions\Transformer\InvalidTransformerLevelException
      */
     public function includeEgg(Server $server): Item|NullResource
     {
@@ -175,7 +178,7 @@ class ServerTransformer extends BaseTransformer
     /**
      * Return a generic array of data about subusers for this server.
      *
-     * @throws \Pterodactyl\Exceptions\Transformer\InvalidTransformerLevelException
+     * @throws \ravensrc\Exceptions\Transformer\InvalidTransformerLevelException
      */
     public function includeVariables(Server $server): Collection|NullResource
     {
@@ -191,7 +194,7 @@ class ServerTransformer extends BaseTransformer
     /**
      * Return a generic array with location information for this server.
      *
-     * @throws \Pterodactyl\Exceptions\Transformer\InvalidTransformerLevelException
+     * @throws \ravensrc\Exceptions\Transformer\InvalidTransformerLevelException
      */
     public function includeLocation(Server $server): Item|NullResource
     {
@@ -207,7 +210,7 @@ class ServerTransformer extends BaseTransformer
     /**
      * Return a generic array with node information for this server.
      *
-     * @throws \Pterodactyl\Exceptions\Transformer\InvalidTransformerLevelException
+     * @throws \ravensrc\Exceptions\Transformer\InvalidTransformerLevelException
      */
     public function includeNode(Server $server): Item|NullResource
     {
@@ -223,7 +226,7 @@ class ServerTransformer extends BaseTransformer
     /**
      * Return a generic array with database information for this server.
      *
-     * @throws \Pterodactyl\Exceptions\Transformer\InvalidTransformerLevelException
+     * @throws \ravensrc\Exceptions\Transformer\InvalidTransformerLevelException
      */
     public function includeDatabases(Server $server): Collection|NullResource
     {

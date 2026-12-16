@@ -1,10 +1,10 @@
 <?php
 
-namespace Pterodactyl\Tests\Unit\Services\Acl\Api;
+namespace ravensrc\Tests\Unit\Services\Acl\Api;
 
-use Pterodactyl\Models\ApiKey;
-use Pterodactyl\Tests\TestCase;
-use Pterodactyl\Services\Acl\Api\AdminAcl;
+use ravensrc\Models\ApiKey;
+use ravensrc\Tests\TestCase;
+use ravensrc\Services\Acl\Api\AdminAcl;
 
 class AdminAclTest extends TestCase
 {

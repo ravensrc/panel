@@ -1,13 +1,13 @@
 <?php
 
-namespace Pterodactyl\Models;
+namespace ravensrc\Models;
 
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * \Pterodactyl\Models\ActivityLogSubject.
+ * \ravensrc\Models\ActivityLogSubject.
  *
  * @property int $id
  * @property int $activity_log_id
@@ -32,7 +32,7 @@ class ActivityLogSubject extends Pivot
     protected $guarded = ['id'];
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\Pterodactyl\Models\ActivityLog, $this>
+     * @return BelongsTo<ActivityLog, $this>
      */
     public function activityLog(): BelongsTo
     {
@@ -40,7 +40,7 @@ class ActivityLogSubject extends Pivot
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\MorphTo<\Illuminate\Database\Eloquent\Model, $this>
+     * @return MorphTo<\Illuminate\Database\Eloquent\Model, $this>
      */
     public function subject(): MorphTo
     {

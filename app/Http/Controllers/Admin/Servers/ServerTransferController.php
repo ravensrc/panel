@@ -1,20 +1,20 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Admin\Servers;
+namespace ravensrc\Http\Controllers\Admin\Servers;
 
 use Carbon\CarbonImmutable;
+use ravensrc\Enum\JwtScope;
+use ravensrc\Models\Server;
 use Illuminate\Http\Request;
-use Pterodactyl\Enum\JwtScope;
-use Pterodactyl\Models\Server;
+use ravensrc\Models\ServerTransfer;
 use Illuminate\Http\RedirectResponse;
 use Prologue\Alerts\AlertsMessageBag;
-use Pterodactyl\Models\ServerTransfer;
+use ravensrc\Http\Controllers\Controller;
+use ravensrc\Services\Nodes\NodeJWTService;
 use Illuminate\Database\ConnectionInterface;
-use Pterodactyl\Http\Controllers\Controller;
-use Pterodactyl\Services\Nodes\NodeJWTService;
-use Pterodactyl\Repositories\Eloquent\NodeRepository;
-use Pterodactyl\Repositories\Wings\DaemonTransferRepository;
-use Pterodactyl\Contracts\Repository\AllocationRepositoryInterface;
+use ravensrc\Repositories\Eloquent\NodeRepository;
+use ravensrc\Repositories\Wings\DaemonTransferRepository;
+use ravensrc\Contracts\Repository\AllocationRepositoryInterface;
 
 class ServerTransferController extends Controller
 {

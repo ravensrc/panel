@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Contracts\Core;
+namespace ravensrc\Contracts\Core;
 
-use Pterodactyl\Events\Event;
+use ravensrc\Events\Event;
 
 interface ReceivesEvents
 {

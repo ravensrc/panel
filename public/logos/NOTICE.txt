@@ -1,0 +1,25 @@
+RavenSRC Panel - project identification marks
+
+These marks identify the corresponding server software only. Trademarks remain the property of their respective owners. Inclusion does not imply affiliation or endorsement. The Ark, BungeeCord and Vanilla illustrations are custom panel icons. The Forge sprite sheet is displayed using its first frame.
+
+PaperMC logo (server selector use) https://docs.papermc.io/misc/assets/
+https://assets.papermc.io/brand/papermc_logo.256.png
+TeamSpeak official media kit https://www.teamspeak.com/en/mediakit
+Mumble Developers https://raw.githubusercontent.com/mumble-voip/mumble/master/icons/mumble.svg (see mumble-LICENSE.txt)
+SpongePowered / MinecraftForge - upstream source and licenses listed below.
+Garry's Mod (Facepunch), Team Fortress 2, Source and CS:GO (Valve) - Wikimedia Commons simple marks, trademark rights reserved.
+RustLogo.png - Facepunch Studios via Wikimedia Commons https://commons.wikimedia.org/wiki/File:RustLogo.png
+Insurgency Logo.png - New World Interactive via Wikimedia Commons https://commons.wikimedia.org/wiki/File:Insurgency_Logo.png
+Rust and Insurgency images licensed CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+teamspeak.svg https://www.teamspeak.com/user/themes/teamspeak/assets/images/mediakit/TS_Stacked_BlueDark.svg
+sponge.png https://raw.githubusercontent.com/SpongePowered/Sponge/api-12/vanilla/src/mixins/resources/spongie_icon.png
+sponge-LICENSE.txt https://raw.githubusercontent.com/SpongePowered/Sponge/api-12/LICENSE.txt
+forge.png https://raw.githubusercontent.com/MinecraftForge/MinecraftForge/26.4/fmlearlydisplay/src/main/resources/forge_anvil.png
+forge-LICENSE.txt https://raw.githubusercontent.com/MinecraftForge/MinecraftForge/26.4/LICENSE.txt
+tf2.png https://upload.wikimedia.org/wikipedia/commons/7/71/Team-Fortress-2-logo.png
+gmod.svg https://upload.wikimedia.org/wikipedia/commons/9/97/Garry%27s_Mod_logo.svg
+csgo.svg https://upload.wikimedia.org/wikipedia/commons/4/44/Counter-Strike_Global_Offensive_(w1024h128,_with_padding).svg
+rust.png https://upload.wikimedia.org/wikipedia/commons/b/b5/RustLogo.png
+source.svg https://upload.wikimedia.org/wikipedia/commons/d/d9/Source_engine_logo.svg
+insurgency.png https://upload.wikimedia.org/wikipedia/commons/0/0b/Insurgency_Logo.png

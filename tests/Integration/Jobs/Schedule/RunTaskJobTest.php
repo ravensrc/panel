@@ -1,20 +1,20 @@
 <?php
 
-namespace Pterodactyl\Tests\Integration\Jobs\Schedule;
+namespace ravensrc\Tests\Integration\Jobs\Schedule;
 
 use Carbon\Carbon;
+use ravensrc\Models\Task;
 use Carbon\CarbonImmutable;
+use ravensrc\Models\Server;
 use GuzzleHttp\Psr7\Request;
-use Pterodactyl\Models\Task;
 use GuzzleHttp\Psr7\Response;
-use Pterodactyl\Models\Server;
-use Pterodactyl\Models\Schedule;
+use ravensrc\Models\Schedule;
 use Illuminate\Support\Facades\Bus;
-use Pterodactyl\Jobs\Schedule\RunTaskJob;
+use ravensrc\Jobs\Schedule\RunTaskJob;
 use GuzzleHttp\Exception\BadResponseException;
-use Pterodactyl\Tests\Integration\IntegrationTestCase;
-use Pterodactyl\Repositories\Wings\DaemonPowerRepository;
-use Pterodactyl\Exceptions\Http\Connection\DaemonConnectionException;
+use ravensrc\Tests\Integration\IntegrationTestCase;
+use ravensrc\Repositories\Wings\DaemonPowerRepository;
+use ravensrc\Exceptions\Http\Connection\DaemonConnectionException;
 
 class RunTaskJobTest extends IntegrationTestCase
 {
@@ -143,8 +143,6 @@ class RunTaskJobTest extends IntegrationTestCase
 
     /**
      * Test that a schedule is not executed if the server is suspended.
-     *
-     * @see https://github.com/pterodactyl/panel/issues/4008
      */
     public function testTaskIsNotRunIfServerIsSuspended()
     {

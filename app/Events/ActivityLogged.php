@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Events;
+namespace ravensrc\Events;
 
 use Illuminate\Support\Str;
-use Pterodactyl\Models\ActivityLog;
+use ravensrc\Models\ActivityLog;
 use Illuminate\Database\Eloquent\Model;
 
 class ActivityLogged extends Event

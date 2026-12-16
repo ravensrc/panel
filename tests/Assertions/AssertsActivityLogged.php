@@ -1,12 +1,12 @@
 <?php
 
-namespace Pterodactyl\Tests\Assertions;
+namespace ravensrc\Tests\Assertions;
 
 use PHPUnit\Framework\Assert;
+use ravensrc\Events\ActivityLogged;
 use Illuminate\Support\Facades\Event;
-use Pterodactyl\Events\ActivityLogged;
 use Illuminate\Database\Eloquent\Model;
-use Pterodactyl\Models\ActivityLogSubject;
+use ravensrc\Models\ActivityLogSubject;
 
 trait AssertsActivityLogged
 {

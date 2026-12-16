@@ -1,42 +1,42 @@
 <?php
 
-namespace Pterodactyl\Providers;
+namespace ravensrc\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use Pterodactyl\Repositories\Eloquent\EggRepository;
-use Pterodactyl\Repositories\Eloquent\NestRepository;
-use Pterodactyl\Repositories\Eloquent\NodeRepository;
-use Pterodactyl\Repositories\Eloquent\TaskRepository;
-use Pterodactyl\Repositories\Eloquent\UserRepository;
-use Pterodactyl\Repositories\Eloquent\ApiKeyRepository;
-use Pterodactyl\Repositories\Eloquent\ServerRepository;
-use Pterodactyl\Repositories\Eloquent\SessionRepository;
-use Pterodactyl\Repositories\Eloquent\SubuserRepository;
-use Pterodactyl\Repositories\Eloquent\DatabaseRepository;
-use Pterodactyl\Repositories\Eloquent\LocationRepository;
-use Pterodactyl\Repositories\Eloquent\ScheduleRepository;
-use Pterodactyl\Repositories\Eloquent\SettingsRepository;
-use Pterodactyl\Repositories\Eloquent\AllocationRepository;
-use Pterodactyl\Contracts\Repository\EggRepositoryInterface;
-use Pterodactyl\Repositories\Eloquent\EggVariableRepository;
-use Pterodactyl\Contracts\Repository\NestRepositoryInterface;
-use Pterodactyl\Contracts\Repository\NodeRepositoryInterface;
-use Pterodactyl\Contracts\Repository\TaskRepositoryInterface;
-use Pterodactyl\Contracts\Repository\UserRepositoryInterface;
-use Pterodactyl\Repositories\Eloquent\DatabaseHostRepository;
-use Pterodactyl\Contracts\Repository\ApiKeyRepositoryInterface;
-use Pterodactyl\Contracts\Repository\ServerRepositoryInterface;
-use Pterodactyl\Repositories\Eloquent\ServerVariableRepository;
-use Pterodactyl\Contracts\Repository\SessionRepositoryInterface;
-use Pterodactyl\Contracts\Repository\SubuserRepositoryInterface;
-use Pterodactyl\Contracts\Repository\DatabaseRepositoryInterface;
-use Pterodactyl\Contracts\Repository\LocationRepositoryInterface;
-use Pterodactyl\Contracts\Repository\ScheduleRepositoryInterface;
-use Pterodactyl\Contracts\Repository\SettingsRepositoryInterface;
-use Pterodactyl\Contracts\Repository\AllocationRepositoryInterface;
-use Pterodactyl\Contracts\Repository\EggVariableRepositoryInterface;
-use Pterodactyl\Contracts\Repository\DatabaseHostRepositoryInterface;
-use Pterodactyl\Contracts\Repository\ServerVariableRepositoryInterface;
+use ravensrc\Repositories\Eloquent\EggRepository;
+use ravensrc\Repositories\Eloquent\NestRepository;
+use ravensrc\Repositories\Eloquent\NodeRepository;
+use ravensrc\Repositories\Eloquent\TaskRepository;
+use ravensrc\Repositories\Eloquent\UserRepository;
+use ravensrc\Repositories\Eloquent\ApiKeyRepository;
+use ravensrc\Repositories\Eloquent\ServerRepository;
+use ravensrc\Repositories\Eloquent\SessionRepository;
+use ravensrc\Repositories\Eloquent\SubuserRepository;
+use ravensrc\Repositories\Eloquent\DatabaseRepository;
+use ravensrc\Repositories\Eloquent\LocationRepository;
+use ravensrc\Repositories\Eloquent\ScheduleRepository;
+use ravensrc\Repositories\Eloquent\SettingsRepository;
+use ravensrc\Repositories\Eloquent\AllocationRepository;
+use ravensrc\Contracts\Repository\EggRepositoryInterface;
+use ravensrc\Repositories\Eloquent\EggVariableRepository;
+use ravensrc\Contracts\Repository\NestRepositoryInterface;
+use ravensrc\Contracts\Repository\NodeRepositoryInterface;
+use ravensrc\Contracts\Repository\TaskRepositoryInterface;
+use ravensrc\Contracts\Repository\UserRepositoryInterface;
+use ravensrc\Repositories\Eloquent\DatabaseHostRepository;
+use ravensrc\Contracts\Repository\ApiKeyRepositoryInterface;
+use ravensrc\Contracts\Repository\ServerRepositoryInterface;
+use ravensrc\Repositories\Eloquent\ServerVariableRepository;
+use ravensrc\Contracts\Repository\SessionRepositoryInterface;
+use ravensrc\Contracts\Repository\SubuserRepositoryInterface;
+use ravensrc\Contracts\Repository\DatabaseRepositoryInterface;
+use ravensrc\Contracts\Repository\LocationRepositoryInterface;
+use ravensrc\Contracts\Repository\ScheduleRepositoryInterface;
+use ravensrc\Contracts\Repository\SettingsRepositoryInterface;
+use ravensrc\Contracts\Repository\AllocationRepositoryInterface;
+use ravensrc\Contracts\Repository\EggVariableRepositoryInterface;
+use ravensrc\Contracts\Repository\DatabaseHostRepositoryInterface;
+use ravensrc\Contracts\Repository\ServerVariableRepositoryInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
 {

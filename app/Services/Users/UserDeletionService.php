@@ -1,10 +1,10 @@
 <?php
 
-namespace Pterodactyl\Services\Users;
+namespace ravensrc\Services\Users;
 
-use Pterodactyl\Models\User;
-use Pterodactyl\Models\Server;
-use Pterodactyl\Exceptions\DisplayException;
+use ravensrc\Models\User;
+use ravensrc\Models\Server;
+use ravensrc\Exceptions\DisplayException;
 
 class UserDeletionService
 {

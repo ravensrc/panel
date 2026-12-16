@@ -1,6 +1,6 @@
 <?php
 
-namespace Pterodactyl\Models;
+namespace ravensrc\Models;
 
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -85,7 +85,7 @@ class EggVariable extends Model
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne<\Pterodactyl\Models\Egg, $this>
+     * @return HasOne<Egg, $this>
      */
     public function egg(): HasOne
     {
@@ -95,7 +95,7 @@ class EggVariable extends Model
     /**
      * Return server variables associated with this variable.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\Pterodactyl\Models\ServerVariable, $this>
+     * @return HasMany<ServerVariable, $this>
      */
     public function serverVariable(): HasMany
     {

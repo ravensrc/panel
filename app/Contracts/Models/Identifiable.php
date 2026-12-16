@@ -1,6 +1,6 @@
 <?php
 
-namespace Pterodactyl\Contracts\Models;
+namespace ravensrc\Contracts\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 

@@ -1,12 +1,12 @@
 <?php
 
-namespace Pterodactyl\Services\Deployment;
+namespace ravensrc\Services\Deployment;
 
-use Pterodactyl\Models\Allocation;
-use Pterodactyl\Exceptions\DisplayException;
-use Pterodactyl\Services\Allocations\AssignmentService;
-use Pterodactyl\Contracts\Repository\AllocationRepositoryInterface;
-use Pterodactyl\Exceptions\Service\Deployment\NoViableAllocationException;
+use ravensrc\Models\Allocation;
+use ravensrc\Exceptions\DisplayException;
+use ravensrc\Services\Allocations\AssignmentService;
+use ravensrc\Contracts\Repository\AllocationRepositoryInterface;
+use ravensrc\Exceptions\Service\Deployment\NoViableAllocationException;
 
 class AllocationSelectionService
 {

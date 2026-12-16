@@ -1,16 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import ContentBox from '@/components/elements/ContentBox';
+import { Settings } from '@/components/dashboard/Settings';
 import CreateApiKeyForm from '@/components/dashboard/forms/CreateApiKeyForm';
 import getApiKeys, { ApiKey } from '@/api/account/getApiKeys';
 import SpinnerOverlay from '@/components/elements/SpinnerOverlay';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faKey, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
+import Glyph from '@/components/elements/Icon';
+import { KeyIcon, Trash2Icon } from 'lucide-react';
 import deleteApiKey from '@/api/account/deleteApiKey';
 import FlashMessageRender from '@/components/FlashMessageRender';
 import { format } from 'date-fns';
-import PageContentBlock from '@/components/elements/PageContentBlock';
 import tw from 'twin.macro';
-import GreyRowBox from '@/components/elements/GreyRowBox';
 import { Dialog } from '@/components/elements/dialog';
 import { useFlashKey } from '@/plugins/useFlash';
 import Code from '@/components/elements/Code';
@@ -24,8 +22,8 @@ export default () => {
     useEffect(() => {
         getApiKeys()
             .then((keys) => setKeys(keys))
-            .then(() => setLoading(false))
-            .catch((error) => clearAndAddHttpError(error));
+            .catch((error) => clearAndAddHttpError(error))
+            .finally(() => setLoading(false));
     }, []);
 
     const doDeletion = (identifier: string) => {
@@ -42,13 +40,17 @@ export default () => {
     };
 
     return (
-        <PageContentBlock title={'Account API'}>
+        <Settings title='API keys' description='Manage personal access to the client API. Keep secret keys private.'>
             <FlashMessageRender byKey={'account'} />
-            <div css={tw`md:flex flex-nowrap my-10`}>
-                <ContentBox title={'Create API Key'} css={tw`flex-none w-full md:w-1/2`}>
-                    <CreateApiKeyForm onKeyCreated={(key) => setKeys((s) => [...s!, key])} />
-                </ContentBox>
-                <ContentBox title={'API Keys'} css={tw`flex-1 overflow-hidden mt-8 md:mt-0 md:ml-8`}>
+            <div className='credentials'>
+                <div className='key-count'>{keys.length} registered</div>
+                <details>
+                    <summary>Create API Key</summary>
+                    <div className='key-content'>
+                        <CreateApiKeyForm onKeyCreated={(key) => setKeys((s) => [...s!, key])} />
+                    </div>
+                </details>
+                <div className='key-content'>
                     <SpinnerOverlay visible={loading} />
                     <Dialog.Confirm
                         title={'Delete API Key'}
@@ -64,12 +66,9 @@ export default () => {
                             {loading ? 'Loading...' : 'No API keys exist for this account.'}
                         </p>
                     ) : (
-                        keys.map((key, index) => (
-                            <GreyRowBox
-                                key={key.identifier}
-                                css={[tw`bg-neutral-600 flex items-center`, index > 0 && tw`mt-2`]}
-                            >
-                                <FontAwesomeIcon icon={faKey} css={tw`text-neutral-300`} />
+                        keys.map((key) => (
+                            <div className='credential-line' key={key.identifier}>
+                                <Glyph icon={KeyIcon} css={tw`text-neutral-300`} />
                                 <div css={tw`ml-4 flex-1 overflow-hidden`}>
                                     <p css={tw`text-sm break-words`}>{key.description}</p>
                                     <p css={tw`text-2xs text-neutral-300 uppercase`}>
@@ -80,17 +79,21 @@ export default () => {
                                 <p css={tw`text-sm ml-4 hidden md:block`}>
                                     <code css={tw`font-mono py-1 px-2 bg-neutral-900 rounded`}>{key.identifier}</code>
                                 </p>
-                                <button css={tw`ml-4 p-2 text-sm`} onClick={() => setDeleteIdentifier(key.identifier)}>
-                                    <FontAwesomeIcon
-                                        icon={faTrashAlt}
+                                <button
+                                    aria-label='Delete'
+                                    css={tw`ml-4 p-2 text-sm`}
+                                    onClick={() => setDeleteIdentifier(key.identifier)}
+                                >
+                                    <Glyph
+                                        icon={Trash2Icon}
                                         css={tw`text-neutral-400 hover:text-red-400 transition-colors duration-150`}
                                     />
                                 </button>
-                            </GreyRowBox>
+                            </div>
                         ))
                     )}
-                </ContentBox>
+                </div>
             </div>
-        </PageContentBlock>
+        </Settings>
     );
 };

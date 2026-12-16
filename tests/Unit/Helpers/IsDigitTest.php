@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Tests\Unit\Helpers;
+namespace ravensrc\Tests\Unit\Helpers;
 
-use Pterodactyl\Tests\TestCase;
+use ravensrc\Tests\TestCase;
 
 class IsDigitTest extends TestCase
 {

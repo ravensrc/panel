@@ -1,12 +1,12 @@
 <?php
 
-namespace Pterodactyl\Services\Servers;
+namespace ravensrc\Services\Servers;
 
-use Pterodactyl\Models\User;
+use ravensrc\Models\User;
+use ravensrc\Models\EggVariable;
 use Illuminate\Support\Collection;
-use Pterodactyl\Models\EggVariable;
+use ravensrc\Traits\Services\HasUserLevels;
 use Illuminate\Validation\ValidationException;
-use Pterodactyl\Traits\Services\HasUserLevels;
 use Illuminate\Contracts\Validation\Factory as ValidationFactory;
 
 class VariableValidatorService
@@ -34,7 +34,7 @@ class VariableValidatorService
             $query = $query->where('user_editable', true)->where('user_viewable', true);
         }
 
-        /** @var \Pterodactyl\Models\EggVariable[] $variables */
+        /** @var EggVariable[] $variables */
         $variables = $query->get();
 
         $data = $rules = $customAttributes = [];

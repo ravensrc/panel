@@ -1,14 +1,14 @@
 <?php
 
-namespace Pterodactyl\Providers;
+namespace ravensrc\Providers;
 
 use Psr\Log\LoggerInterface as Log;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Contracts\Encryption\DecryptException;
+use ravensrc\Contracts\Repository\SettingsRepositoryInterface;
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
-use Pterodactyl\Contracts\Repository\SettingsRepositoryInterface;
 
 class SettingsServiceProvider extends ServiceProvider
 {
@@ -22,14 +22,14 @@ class SettingsServiceProvider extends ServiceProvider
         'recaptcha:enabled',
         'recaptcha:secret_key',
         'recaptcha:website_key',
-        'pterodactyl:guzzle:timeout',
-        'pterodactyl:guzzle:connect_timeout',
-        'pterodactyl:console:count',
-        'pterodactyl:console:frequency',
-        'pterodactyl:auth:2fa_required',
-        'pterodactyl:client_features:allocations:enabled',
-        'pterodactyl:client_features:allocations:range_start',
-        'pterodactyl:client_features:allocations:range_end',
+        'ravensrc:guzzle:timeout',
+        'ravensrc:guzzle:connect_timeout',
+        'ravensrc:console:count',
+        'ravensrc:console:frequency',
+        'ravensrc:auth:2fa_required',
+        'ravensrc:client_features:allocations:enabled',
+        'ravensrc:client_features:allocations:range_start',
+        'ravensrc:client_features:allocations:range_end',
     ];
 
     /**
@@ -76,7 +76,10 @@ class SettingsServiceProvider extends ServiceProvider
         }
 
         foreach ($this->keys as $key) {
-            $value = array_get($values, 'settings::' . $key, $config->get(str_replace(':', '.', $key)));
+            if (!array_key_exists('settings::' . $key, $values)) {
+                continue;
+            }
+            $value = $values['settings::' . $key];
             if (in_array($key, self::$encrypted)) {
                 try {
                     $value = $encrypter->decrypt($value);
@@ -84,22 +87,10 @@ class SettingsServiceProvider extends ServiceProvider
                 }
             }
 
-            switch (strtolower($value)) {
-                case 'true':
-                case '(true)':
-                    $value = true;
-                    break;
-                case 'false':
-                case '(false)':
-                    $value = false;
-                    break;
-                case 'empty':
-                case '(empty)':
-                    $value = '';
-                    break;
-                case 'null':
-                case '(null)':
-                    $value = null;
+            if (in_array($key, ['recaptcha:enabled', 'ravensrc:client_features:allocations:enabled'], true)) {
+                $value = in_array(strtolower((string) $value), ['1', 'true', '(true)'], true);
+            } elseif ($key === 'mail:mailers:smtp:encryption' && in_array($value, ['', 'null', '(null)'], true)) {
+                $value = null;
             }
 
             $config->set(str_replace(':', '.', $key), $value);

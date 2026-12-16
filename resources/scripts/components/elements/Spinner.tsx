@@ -6,6 +6,7 @@ import ErrorBoundary from '@/components/elements/ErrorBoundary';
 export type SpinnerSize = 'small' | 'base' | 'large';
 
 interface Props {
+    children?: React.ReactNode;
     size?: SpinnerSize;
     centered?: boolean;
     isBlue?: boolean;
@@ -32,22 +33,28 @@ const SpinnerComponent = styled.div<Props>`
             ? tw`w-4 h-4 border-2`
             : props.size === 'large'
             ? css`
-                  ${tw`w-16 h-16`};
-                  border-width: 6px;
+                  ${tw`w-8 h-8`};
+                  border-width: 3px;
               `
             : null};
 
-    border-color: ${(props) => (!props.isBlue ? 'rgba(255, 255, 255, 0.2)' : 'hsla(212, 92%, 43%, 0.2)')};
-    border-top-color: ${(props) => (!props.isBlue ? 'rgb(255, 255, 255)' : 'hsl(212, 92%, 43%)')};
+    border-color: color-mix(in srgb, currentColor 25%, transparent);
+    border-top-color: currentColor;
 `;
 
 const Spinner: Spinner = ({ centered, ...props }) =>
-    centered ? (
+    centered && props.size === 'large' ? (
+        <div role='status' aria-label='Loading' className='skeletons workspace-placeholder'>
+            <div />
+            <div />
+            <div />
+        </div>
+    ) : centered ? (
         <div css={[tw`flex justify-center items-center`, props.size === 'large' ? tw`m-20` : tw`m-6`]}>
-            <SpinnerComponent {...props} />
+            <SpinnerComponent role='status' aria-label='Loading' {...props} />
         </div>
     ) : (
-        <SpinnerComponent {...props} />
+        <SpinnerComponent role='status' aria-label='Loading' {...props} />
     );
 Spinner.displayName = 'Spinner';
 

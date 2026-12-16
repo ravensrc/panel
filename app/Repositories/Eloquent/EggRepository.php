@@ -1,13 +1,13 @@
 <?php
 
-namespace Pterodactyl\Repositories\Eloquent;
+namespace ravensrc\Repositories\Eloquent;
 
-use Pterodactyl\Models\Egg;
+use ravensrc\Models\Egg;
 use Webmozart\Assert\Assert;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Pterodactyl\Contracts\Repository\EggRepositoryInterface;
-use Pterodactyl\Exceptions\Repository\RecordNotFoundException;
+use ravensrc\Contracts\Repository\EggRepositoryInterface;
+use ravensrc\Exceptions\Repository\RecordNotFoundException;
 
 class EggRepository extends EloquentRepository implements EggRepositoryInterface
 {
@@ -76,11 +76,10 @@ class EggRepository extends EloquentRepository implements EggRepositoryInterface
     /**
      * Confirm a copy script belongs to the same nest as the item trying to use it.
      */
-    public function isCopyableScript(int $copyFromId, int $service): bool
+    public function isCopyableScript(int $copyFromId, ?int $service = null): bool
     {
         return $this->getBuilder()->whereNull('copy_script_from')
             ->where('id', '=', $copyFromId)
-            ->where('nest_id', '=', $service)
             ->exists();
     }
 }

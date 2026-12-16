@@ -1,17 +1,17 @@
 <?php
 
-namespace Pterodactyl\Tests\Integration\Http\Controllers\Auth;
+namespace ravensrc\Tests\Integration\Http\Controllers\Auth;
 
 use Carbon\Carbon;
-use Pterodactyl\Models\User;
+use ravensrc\Models\User;
 use PragmaRX\Google2FA\Google2FA;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Support\Facades\Event;
+use ravensrc\Events\Auth\DirectLogin;
 use Illuminate\Support\Facades\Session;
-use Pterodactyl\Events\Auth\DirectLogin;
 use PHPUnit\Framework\Attributes\TestWith;
-use Pterodactyl\Tests\Integration\Http\HttpTestCase;
-use Pterodactyl\Events\Auth\ProvidedAuthenticationToken;
+use ravensrc\Tests\Integration\Http\HttpTestCase;
+use ravensrc\Events\Auth\ProvidedAuthenticationToken;
 
 class LoginCheckpointControllerTest extends HttpTestCase
 {
@@ -30,7 +30,8 @@ class LoginCheckpointControllerTest extends HttpTestCase
     #[TestWith([null])]
     #[TestWith([-31])]
     #[TestWith([-60])]
-    public function testUserCanSignInUsingTotpToken(?int $ts): void
+    #[TestWith([null, false])]
+    public function testUserCanSignInUsingTotpToken(?int $ts, ?bool $remember = null): void
     {
         $user = User::factory()->create([
             'use_totp' => true,
@@ -39,6 +40,7 @@ class LoginCheckpointControllerTest extends HttpTestCase
         ]);
 
         Session::put('auth_confirmation_token', [
+            ...($remember === null ? [] : ['remember' => $remember]),
             'user_id' => $user->id,
             'token_value' => 'token',
             'expires_at' => now()->addMinutes(5),
@@ -60,7 +62,7 @@ class LoginCheckpointControllerTest extends HttpTestCase
 
         $this->assertAuthenticatedAs($user);
 
-        Event::assertDispatched(fn (DirectLogin $event) => $event->user->is($user) && $event->remember);
+        Event::assertDispatched(fn (DirectLogin $event) => $event->user->is($user) && $event->remember === ($remember ?? true));
         Event::assertDispatched(fn (ProvidedAuthenticationToken $event) => $event->user->is($user));
     }
 
@@ -68,8 +70,6 @@ class LoginCheckpointControllerTest extends HttpTestCase
      * Test that a TOTP token cannot be reused by verifying that the OTP verification
      * logic fails if the token's timestamp is before the `totp_authenticated_at`
      * column value.
-     *
-     * @see https://github.com/pterodactyl/panel/security/advisories/GHSA-rgmp-4873-r683
      */
     #[TestWith([1])]
     #[TestWith([30])]

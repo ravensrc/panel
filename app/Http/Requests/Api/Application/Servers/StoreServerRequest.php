@@ -1,13 +1,13 @@
 <?php
 
-namespace Pterodactyl\Http\Requests\Api\Application\Servers;
+namespace ravensrc\Http\Requests\Api\Application\Servers;
 
-use Pterodactyl\Models\Server;
+use ravensrc\Models\Server;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
-use Pterodactyl\Services\Acl\Api\AdminAcl;
-use Pterodactyl\Models\Objects\DeploymentObject;
-use Pterodactyl\Http\Requests\Api\Application\ApplicationApiRequest;
+use ravensrc\Services\Acl\Api\AdminAcl;
+use ravensrc\Models\Objects\DeploymentObject;
+use ravensrc\Http\Requests\Api\Application\ApplicationApiRequest;
 
 class StoreServerRequest extends ApplicationApiRequest
 {

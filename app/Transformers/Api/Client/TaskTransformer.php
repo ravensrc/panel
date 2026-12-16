@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Transformers\Api\Client;
+namespace ravensrc\Transformers\Api\Client;
 
-use Pterodactyl\Models\Task;
+use ravensrc\Models\Task;
 
 class TaskTransformer extends BaseClientTransformer
 {

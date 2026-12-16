@@ -1,18 +1,18 @@
 <?php
 
-namespace Pterodactyl\Models\Traits;
+namespace ravensrc\Models\Traits;
 
 use Illuminate\Support\Str;
+use ravensrc\Models\ApiKey;
 use Laravel\Sanctum\Sanctum;
-use Pterodactyl\Models\ApiKey;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Pterodactyl\Extensions\Laravel\Sanctum\NewAccessToken;
+use ravensrc\Extensions\Laravel\Sanctum\NewAccessToken;
 
 /**
  * @template TToken of \Laravel\Sanctum\Contracts\HasAbilities
  *
- * @mixin \Pterodactyl\Models\Model
+ * @mixin \ravensrc\Models\Model
  */
 trait HasAccessTokens
 {

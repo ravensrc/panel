@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Tests\Integration\Http;
+namespace ravensrc\Tests\Integration\Http;
 
-use Pterodactyl\Tests\Integration\IntegrationTestCase;
+use ravensrc\Tests\Integration\IntegrationTestCase;
 
 abstract class HttpTestCase extends IntegrationTestCase
 {

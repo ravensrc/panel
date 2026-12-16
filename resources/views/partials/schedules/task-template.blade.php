@@ -33,7 +33,7 @@
             <div data-attribute="remove-task-element">
                 <input type="text" name="tasks[payload][]" class="form-control">
                 <div class="input-group-btn hidden">
-                    <button type="button" class="btn btn-danger" data-action="remove-task"><i class="fa fa-close"></i></button>
+                    <button type="button" class="btn btn-danger" data-action="remove-task" aria-label="Remove"><i class="ui-icon i-x"></i></button>
                 </div>
             </div>
         </div>

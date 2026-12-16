@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Transformers\Api\Client;
+namespace ravensrc\Transformers\Api\Client;
 
-use Pterodactyl\Models\UserSSHKey;
+use ravensrc\Models\UserSSHKey;
 
 class UserSSHKeyTransformer extends BaseClientTransformer
 {

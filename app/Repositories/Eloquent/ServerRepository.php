@@ -1,14 +1,14 @@
 <?php
 
-namespace Pterodactyl\Repositories\Eloquent;
+namespace ravensrc\Repositories\Eloquent;
 
-use Pterodactyl\Models\Server;
+use ravensrc\Models\Server;
 use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Pterodactyl\Exceptions\Repository\RecordNotFoundException;
-use Pterodactyl\Contracts\Repository\ServerRepositoryInterface;
+use ravensrc\Exceptions\Repository\RecordNotFoundException;
+use ravensrc\Contracts\Repository\ServerRepositoryInterface;
 
 class ServerRepository extends EloquentRepository implements ServerRepositoryInterface
 {
@@ -172,7 +172,7 @@ class ServerRepository extends EloquentRepository implements ServerRepositoryInt
     public function loadAllServersForNode(int $node, int $limit): LengthAwarePaginator
     {
         return $this->getBuilder()
-            ->with(['user', 'nest', 'egg'])
+            ->with(['user', 'egg'])
             ->where('node_id', '=', $node)
             ->paginate($limit);
     }

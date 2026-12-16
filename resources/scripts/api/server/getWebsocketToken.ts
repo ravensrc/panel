@@ -5,15 +5,7 @@ interface Response {
     socket: string;
 }
 
-export default (server: string): Promise<Response> => {
-    return new Promise((resolve, reject) => {
-        http.get(`/api/client/servers/${server}/websocket`)
-            .then(({ data }) =>
-                resolve({
-                    token: data.data.token,
-                    socket: data.data.socket,
-                })
-            )
-            .catch(reject);
-    });
+export default async (server: string, signal?: AbortSignal): Promise<Response> => {
+    const { data } = await http.get<{ data: Response }>(`/api/client/servers/${server}/websocket`, { signal });
+    return data.data;
 };

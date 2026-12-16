@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Events\Server;
+namespace ravensrc\Events\Server;
 
-use Pterodactyl\Events\Event;
-use Pterodactyl\Models\Server;
+use ravensrc\Events\Event;
+use ravensrc\Models\Server;
 use Illuminate\Queue\SerializesModels;
 
 class Created extends Event

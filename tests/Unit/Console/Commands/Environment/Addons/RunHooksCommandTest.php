@@ -1,18 +1,29 @@
 <?php
 
-namespace Pterodactyl\Tests\Unit\Console\Commands\Environment\Addons;
+namespace ravensrc\Tests\Unit\Console\Commands\Environment\Addons;
 
+use ravensrc\Tests\TestCase;
 use Illuminate\Console\Command;
-use Pterodactyl\Tests\TestCase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Testing\PendingCommand;
 use Illuminate\Support\Facades\Process;
 
 class RunHooksCommandTest extends TestCase
 {
+    private string $fixtureRoot;
+
+    public function setUp(): void
+    {
+        parent::setUp();
+
+        $this->fixtureRoot = sys_get_temp_dir() . '/panel-hooks-' . bin2hex(random_bytes(12));
+        File::ensureDirectoryExists($this->fixtureRoot);
+        $this->app->setBasePath($this->fixtureRoot);
+    }
+
     protected function tearDown(): void
     {
-        File::deleteDirectory(base_path('addons'));
+        File::deleteDirectory($this->fixtureRoot);
 
         parent::tearDown();
     }
@@ -108,6 +119,14 @@ class RunHooksCommandTest extends TestCase
         $path = base_path("addons/{$addon}/hooks/{$event}");
 
         File::ensureDirectoryExists(dirname($path));
+        // Windows checks the executable format instead of Unix permission bits.
+        // Process::fake() keeps this fixture from being launched.
+        if ($executable && PHP_OS_FAMILY === 'Windows') {
+            File::copy(PHP_BINARY, $path);
+
+            return $path;
+        }
+
         File::put($path, "#!/usr/bin/env bash\nexit 0\n");
 
         if ($executable) {

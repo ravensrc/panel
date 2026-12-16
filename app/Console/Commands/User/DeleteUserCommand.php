@@ -1,11 +1,11 @@
 <?php
 
-namespace Pterodactyl\Console\Commands\User;
+namespace ravensrc\Console\Commands\User;
 
-use Pterodactyl\Models\User;
+use ravensrc\Models\User;
 use Webmozart\Assert\Assert;
 use Illuminate\Console\Command;
-use Pterodactyl\Services\Users\UserDeletionService;
+use ravensrc\Services\Users\UserDeletionService;
 
 class DeleteUserCommand extends Command
 {

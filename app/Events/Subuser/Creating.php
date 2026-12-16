@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Events\Subuser;
+namespace ravensrc\Events\Subuser;
 
-use Pterodactyl\Events\Event;
-use Pterodactyl\Models\Subuser;
+use ravensrc\Events\Event;
+use ravensrc\Models\Subuser;
 use Illuminate\Queue\SerializesModels;
 
 class Creating extends Event

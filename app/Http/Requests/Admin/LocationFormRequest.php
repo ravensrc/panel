@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Http\Requests\Admin;
+namespace ravensrc\Http\Requests\Admin;
 
-use Pterodactyl\Models\Location;
+use ravensrc\Models\Location;
 
 class LocationFormRequest extends AdminFormRequest
 {

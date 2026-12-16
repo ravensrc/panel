@@ -1,12 +1,12 @@
 <?php
 
-namespace Pterodactyl\Services\Nodes;
+namespace ravensrc\Services\Nodes;
 
-use Pterodactyl\Models\Node;
+use ravensrc\Models\Node;
 use Illuminate\Contracts\Translation\Translator;
-use Pterodactyl\Contracts\Repository\NodeRepositoryInterface;
-use Pterodactyl\Exceptions\Service\HasActiveServersException;
-use Pterodactyl\Contracts\Repository\ServerRepositoryInterface;
+use ravensrc\Contracts\Repository\NodeRepositoryInterface;
+use ravensrc\Exceptions\Service\HasActiveServersException;
+use ravensrc\Contracts\Repository\ServerRepositoryInterface;
 
 class NodeDeletionService
 {

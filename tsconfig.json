@@ -1,11 +1,11 @@
 {
   "compilerOptions": {
-    "target": "es2015",
-    "module": "es2020",
+    "target": "es2022",
+    "module": "esnext",
     "jsx": "react-jsx",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "lib": [
-      "es2015",
+      "es2022",
       "dom"
     ],
     "strict": true,
@@ -29,11 +29,6 @@
         "./resources/scripts/components/server/features/*"
       ]
     },
-    "plugins": [
-      {
-        "name": "typescript-plugin-tw-template"
-      }
-    ],
     "typeRoots": [
       "node_modules/@types"
     ]

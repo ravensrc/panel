@@ -1,102 +1,121 @@
 <?php
 
-namespace Pterodactyl\Services\Helpers;
+namespace ravensrc\Services\Helpers;
 
 use GuzzleHttp\Client;
-use Carbon\CarbonImmutable;
-use Illuminate\Support\Arr;
-use Illuminate\Contracts\Cache\Repository as CacheRepository;
-use Pterodactyl\Exceptions\Service\Helper\CdnVersionFetchingException;
+use Illuminate\Contracts\Cache\Repository;
 
 class SoftwareVersionService
 {
-    public const VERSION_CACHE_KEY = 'pterodactyl:versioning_data';
+    public const VERSION_CACHE_KEY = 'ravensrc:versioning_data';
+    private const RELEASE = '/^v?(\d+\.\d+\.\d+)(?:-([a-zA-Z0-9.-]+))?(?:\+[a-zA-Z0-9.-]+)?$/D';
 
-    private static array $result;
-
-    /**
-     * SoftwareVersionService constructor.
-     */
-    public function __construct(
-        protected CacheRepository $cache,
-        protected Client $client,
-    ) {
-        self::$result = $this->cacheVersionData();
+    public function __construct(private Repository $cache, private Client $client)
+    {
     }
 
-    /**
-     * Get the latest version of the panel from the CDN servers.
-     */
+    private function fetch(string $url): array
+    {
+        try {
+            $response = $this->client->get($url, ['timeout' => 5, 'connect_timeout' => 2, 'allow_redirects' => false, 'headers' => ['User-Agent' => 'RavenSRC-Panel']]);
+
+            return $response->getStatusCode() === 200 ? (array) json_decode((string) $response->getBody(), true, 32, JSON_THROW_ON_ERROR) : [];
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    public function refresh(): void
+    {
+        $feed = $this->fetch(config('ravensrc.cdn.url'));
+        $result = ['checked' => time()];
+        foreach (['panel' => 'Panel', 'wings' => 'Wings'] as $product => $repo) {
+            $versions = [];
+            $candidate = $feed[$product] ?? null;
+            if (is_string($candidate) && preg_match(self::RELEASE, $candidate)) {
+                $versions[] = ltrim($candidate, 'v');
+            }
+            foreach ($this->fetch("https://api.github.com/repos/RavenSRC/$repo/releases?per_page=100") as $release) {
+                $tag = $release['tag_name'] ?? null;
+                if (!is_string($tag) || !preg_match(self::RELEASE, $tag, $parts) || ($release['draft'] ?? true) || (!empty($release['prerelease']) && empty($parts[2]))) {
+                    continue;
+                }
+                $versions[] = ltrim($tag, 'v');
+            }
+            if ($versions) {
+                usort($versions, fn ($a, $b) => version_compare($b, $a));
+                $result[$product] = $versions;
+                $this->cache->put("raven:last:$product", time(), 2592000);
+            }
+        }
+        $this->cache->put(self::VERSION_CACHE_KEY, $result, 7200);
+    }
+
+    public function status(string $product, string $installed): array
+    {
+        $records = $this->cache->get(self::VERSION_CACHE_KEY, []);
+        $versions = (array) ($records[$product] ?? []);
+        $known = preg_match(self::RELEASE, $installed, $m);
+        $preview = !empty($m[2]);
+        $dev = !$known || preg_match('/dev|canary|nightly|snapshot/i', $installed);
+        $channel = $installed === '' ? 'Unknown' : ($dev ? 'Development' : ($preview ? 'Prerelease' : 'Stable'));
+        $latest = null;
+        $stable = null;
+        foreach ($versions as $tag) {
+            if (!preg_match(self::RELEASE, $tag, $parts)) {
+                continue;
+            }
+            if (empty($parts[2])) {
+                $stable ??= $tag;
+            }
+            if (!$known || explode('.', $parts[1])[0] !== explode('.', $m[1])[0]) {
+                continue;
+            }
+            if (!empty($parts[2]) && (!$preview || preg_match('/dev|canary|nightly|snapshot/i', $tag))) {
+                continue;
+            }
+            $latest ??= $tag;
+        }
+        $state = 'Unavailable';
+        if ($latest && !$dev) {
+            $diff = version_compare(ltrim($installed, 'v'), $latest);
+            $state = $diff < 0 ? 'Update available' : ($diff === 0 ? 'Up to date' : 'Ahead of release');
+        } elseif ($stable && $dev && $installed !== '') {
+            $state = 'Development build';
+        }
+        $at = $this->cache->get("raven:last:$product");
+        $notes = 'https://github.com/RavenSRC/' . ucfirst($product) . '/releases';
+
+        return compact('installed', 'channel', 'latest', 'stable', 'state', 'at', 'notes');
+    }
+
     public function getPanel(): string
     {
-        return Arr::get(self::$result, 'panel') ?? 'error';
+        return $this->status('panel', config('app.version'))['stable'] ?? 'error';
     }
 
-    /**
-     * Get the latest version of the daemon from the CDN servers.
-     */
     public function getDaemon(): string
     {
-        return Arr::get(self::$result, 'wings') ?? 'error';
+        return $this->status('wings', '')['stable'] ?? 'error';
     }
 
-    /**
-     * Get the URL to the discord server.
-     */
     public function getDiscord(): string
     {
-        return Arr::get(self::$result, 'discord') ?? 'https://pterodactyl.io/discord';
+        return 'https://ravensrc.net/discord';
     }
 
-    /**
-     * Get the URL for donations.
-     */
     public function getDonations(): string
     {
-        return Arr::get(self::$result, 'donations') ?? 'https://github.com/sponsors/matthewpi';
+        return 'https://github.com/sponsors/RavenSRC';
     }
 
-    /**
-     * Determine if the current version of the panel is the latest.
-     */
     public function isLatestPanel(): bool
     {
-        if (config('app.version') === 'canary') {
-            return true;
-        }
-
-        return version_compare(config('app.version'), $this->getPanel()) >= 0;
+        return $this->status('panel', config('app.version'))['state'] === 'Up to date';
     }
 
-    /**
-     * Determine if a passed daemon version string is the latest.
-     */
     public function isLatestDaemon(string $version): bool
     {
-        if ($version === 'develop') {
-            return true;
-        }
-
-        return version_compare($version, $this->getDaemon()) >= 0;
-    }
-
-    /**
-     * Keeps the versioning cache up-to-date with the latest results from the CDN.
-     */
-    protected function cacheVersionData(): array
-    {
-        return $this->cache->remember(self::VERSION_CACHE_KEY, CarbonImmutable::now()->addMinutes(config('pterodactyl.cdn.cache_time', 60)), function () {
-            try {
-                $response = $this->client->request('GET', config('pterodactyl.cdn.url'));
-
-                if ($response->getStatusCode() === 200) {
-                    return json_decode($response->getBody(), true);
-                }
-
-                throw new CdnVersionFetchingException();
-            } catch (\Exception) {
-                return [];
-            }
-        });
+        return $this->status('wings', $version)['state'] === 'Up to date';
     }
 }

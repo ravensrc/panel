@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Pterodactyl\Http\Controllers\Api\Application;
+use ravensrc\Http\Controllers\Api\Application;
 
 /*
 |--------------------------------------------------------------------------
@@ -112,6 +112,9 @@ Route::group(['prefix' => '/servers'], function () {
 | Endpoint: /api/application/nests
 |
 */
+Route::get('/eggs', [Application\Nests\EggController::class, 'index'])->name('api.application.eggs');
+Route::get('/eggs/{egg:id}', [Application\Nests\EggController::class, 'show'])->name('api.application.eggs.view');
+
 Route::group(['prefix' => '/nests'], function () {
     Route::get('/', [Application\Nests\NestController::class, 'index'])->name('api.application.nests');
     Route::get('/{nest:id}', [Application\Nests\NestController::class, 'view'])->name('api.application.nests.view');

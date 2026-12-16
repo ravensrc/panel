@@ -1,13 +1,13 @@
 <?php
 
-namespace Pterodactyl\Tests\Integration\Api\Application\Users;
+namespace ravensrc\Tests\Integration\Api\Application\Users;
 
-use Pterodactyl\Models\User;
+use ravensrc\Models\User;
 use Illuminate\Http\Response;
-use Pterodactyl\Services\Acl\Api\AdminAcl;
-use Pterodactyl\Transformers\Api\Application\UserTransformer;
-use Pterodactyl\Transformers\Api\Application\ServerTransformer;
-use Pterodactyl\Tests\Integration\Api\Application\ApplicationApiIntegrationTestCase;
+use ravensrc\Services\Acl\Api\AdminAcl;
+use ravensrc\Transformers\Api\Application\UserTransformer;
+use ravensrc\Transformers\Api\Application\ServerTransformer;
+use ravensrc\Tests\Integration\Api\Application\ApplicationApiIntegrationTestCase;
 
 class UserControllerTest extends ApplicationApiIntegrationTestCase
 {

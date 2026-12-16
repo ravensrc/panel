@@ -1,11 +1,11 @@
 <?php
 
-namespace Pterodactyl\Services\Users;
+namespace ravensrc\Services\Users;
 
-use Pterodactyl\Models\User;
+use ravensrc\Models\User;
 use Illuminate\Contracts\Hashing\Hasher;
-use Pterodactyl\Events\User\PasswordChanged;
-use Pterodactyl\Traits\Services\HasUserLevels;
+use ravensrc\Events\User\PasswordChanged;
+use ravensrc\Traits\Services\HasUserLevels;
 
 class UserUpdateService
 {

@@ -1,83 +1,45 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import useLightTheme from '@/plugins/useLightTheme';
+import React, { useRef, useEffect, useState } from 'react';
 import CodeMirror from 'codemirror';
 import styled from 'styled-components/macro';
 import tw from 'twin.macro';
 import modes from '@/modes';
 
-require('codemirror/lib/codemirror.css');
-require('codemirror/theme/ayu-mirage.css');
-require('codemirror/addon/edit/closebrackets');
-require('codemirror/addon/edit/closetag');
-require('codemirror/addon/edit/matchbrackets');
-require('codemirror/addon/edit/matchtags');
-require('codemirror/addon/edit/trailingspace');
-require('codemirror/addon/fold/foldcode');
-require('codemirror/addon/fold/foldgutter.css');
-require('codemirror/addon/fold/foldgutter');
-require('codemirror/addon/fold/brace-fold');
-require('codemirror/addon/fold/comment-fold');
-require('codemirror/addon/fold/indent-fold');
-require('codemirror/addon/fold/markdown-fold');
-require('codemirror/addon/fold/xml-fold');
-require('codemirror/addon/hint/css-hint');
-require('codemirror/addon/hint/html-hint');
-require('codemirror/addon/hint/javascript-hint');
-require('codemirror/addon/hint/show-hint.css');
-require('codemirror/addon/hint/show-hint');
-require('codemirror/addon/hint/sql-hint');
-require('codemirror/addon/hint/xml-hint');
-require('codemirror/addon/mode/simple');
-require('codemirror/addon/dialog/dialog.css');
-require('codemirror/addon/dialog/dialog');
-require('codemirror/addon/scroll/annotatescrollbar');
-require('codemirror/addon/scroll/scrollpastend');
-require('codemirror/addon/scroll/simplescrollbars.css');
-require('codemirror/addon/scroll/simplescrollbars');
-require('codemirror/addon/search/jump-to-line');
-require('codemirror/addon/search/match-highlighter');
-require('codemirror/addon/search/matchesonscrollbar.css');
-require('codemirror/addon/search/matchesonscrollbar');
-require('codemirror/addon/search/search');
-require('codemirror/addon/search/searchcursor');
-
-require('codemirror/mode/brainfuck/brainfuck');
-require('codemirror/mode/clike/clike');
-require('codemirror/mode/css/css');
-require('codemirror/mode/dart/dart');
-require('codemirror/mode/diff/diff');
-require('codemirror/mode/dockerfile/dockerfile');
-require('codemirror/mode/erlang/erlang');
-require('codemirror/mode/gfm/gfm');
-require('codemirror/mode/go/go');
-require('codemirror/mode/handlebars/handlebars');
-require('codemirror/mode/htmlembedded/htmlembedded');
-require('codemirror/mode/htmlmixed/htmlmixed');
-require('codemirror/mode/http/http');
-require('codemirror/mode/javascript/javascript');
-require('codemirror/mode/jsx/jsx');
-require('codemirror/mode/julia/julia');
-require('codemirror/mode/lua/lua');
-require('codemirror/mode/markdown/markdown');
-require('codemirror/mode/nginx/nginx');
-require('codemirror/mode/perl/perl');
-require('codemirror/mode/php/php');
-require('codemirror/mode/properties/properties');
-require('codemirror/mode/protobuf/protobuf');
-require('codemirror/mode/pug/pug');
-require('codemirror/mode/python/python');
-require('codemirror/mode/rpm/rpm');
-require('codemirror/mode/ruby/ruby');
-require('codemirror/mode/rust/rust');
-require('codemirror/mode/sass/sass');
-require('codemirror/mode/shell/shell');
-require('codemirror/mode/smarty/smarty');
-require('codemirror/mode/sql/sql');
-require('codemirror/mode/swift/swift');
-require('codemirror/mode/toml/toml');
-require('codemirror/mode/twig/twig');
-require('codemirror/mode/vue/vue');
-require('codemirror/mode/xml/xml');
-require('codemirror/mode/yaml/yaml');
+import 'codemirror/lib/codemirror.css';
+import 'codemirror/theme/ayu-mirage.css';
+import 'codemirror/addon/edit/closebrackets';
+import 'codemirror/addon/edit/closetag';
+import 'codemirror/addon/edit/matchbrackets';
+import 'codemirror/addon/edit/matchtags';
+import 'codemirror/addon/edit/trailingspace';
+import 'codemirror/addon/fold/foldcode';
+import 'codemirror/addon/fold/foldgutter.css';
+import 'codemirror/addon/fold/foldgutter';
+import 'codemirror/addon/fold/brace-fold';
+import 'codemirror/addon/fold/comment-fold';
+import 'codemirror/addon/fold/indent-fold';
+import 'codemirror/addon/fold/markdown-fold';
+import 'codemirror/addon/fold/xml-fold';
+import 'codemirror/addon/hint/css-hint';
+import 'codemirror/addon/hint/html-hint';
+import 'codemirror/addon/hint/javascript-hint';
+import 'codemirror/addon/hint/show-hint.css';
+import 'codemirror/addon/hint/show-hint';
+import 'codemirror/addon/hint/sql-hint';
+import 'codemirror/addon/hint/xml-hint';
+import 'codemirror/addon/mode/simple';
+import 'codemirror/addon/dialog/dialog.css';
+import 'codemirror/addon/dialog/dialog';
+import 'codemirror/addon/scroll/annotatescrollbar';
+import 'codemirror/addon/scroll/scrollpastend';
+import 'codemirror/addon/scroll/simplescrollbars.css';
+import 'codemirror/addon/scroll/simplescrollbars';
+import 'codemirror/addon/search/jump-to-line';
+import 'codemirror/addon/search/match-highlighter';
+import 'codemirror/addon/search/matchesonscrollbar.css';
+import 'codemirror/addon/search/matchesonscrollbar';
+import 'codemirror/addon/search/search';
+import 'codemirror/addon/search/searchcursor';
 
 const EditorContainer = styled.div`
     min-height: 16rem;
@@ -98,7 +60,7 @@ const EditorContainer = styled.div`
     }
 
     .CodeMirror-foldmarker {
-        color: #cbccc6;
+        color: var(--muted);
         text-shadow: none;
         margin-left: 0.25rem;
         margin-right: 0.25rem;
@@ -115,6 +77,47 @@ export interface Props {
     onContentSaved: () => void;
     onContentChanged?: (content: string) => void;
 }
+
+const modeLoaders: Record<string, () => Promise<unknown>> = {
+    brainfuck: () => import('codemirror/mode/brainfuck/brainfuck'),
+    clike: () => import('codemirror/mode/clike/clike'),
+    css: () => import('codemirror/mode/css/css'),
+    dart: () => import('codemirror/mode/dart/dart'),
+    diff: () => import('codemirror/mode/diff/diff'),
+    dockerfile: () => import('codemirror/mode/dockerfile/dockerfile'),
+    erlang: () => import('codemirror/mode/erlang/erlang'),
+    gfm: () => import('codemirror/mode/gfm/gfm'),
+    go: () => import('codemirror/mode/go/go'),
+    handlebars: () => import('codemirror/mode/handlebars/handlebars'),
+    htmlembedded: () => import('codemirror/mode/htmlembedded/htmlembedded'),
+    htmlmixed: () => import('codemirror/mode/htmlmixed/htmlmixed'),
+    http: () => import('codemirror/mode/http/http'),
+    javascript: () => import('codemirror/mode/javascript/javascript'),
+    jsx: () => import('codemirror/mode/jsx/jsx'),
+    julia: () => import('codemirror/mode/julia/julia'),
+    lua: () => import('codemirror/mode/lua/lua'),
+    markdown: () => import('codemirror/mode/markdown/markdown'),
+    nginx: () => import('codemirror/mode/nginx/nginx'),
+    perl: () => import('codemirror/mode/perl/perl'),
+    php: () => import('codemirror/mode/php/php'),
+    properties: () => import('codemirror/mode/properties/properties'),
+    protobuf: () => import('codemirror/mode/protobuf/protobuf'),
+    pug: () => import('codemirror/mode/pug/pug'),
+    python: () => import('codemirror/mode/python/python'),
+    rpm: () => import('codemirror/mode/rpm/rpm'),
+    ruby: () => import('codemirror/mode/ruby/ruby'),
+    rust: () => import('codemirror/mode/rust/rust'),
+    sass: () => import('codemirror/mode/sass/sass'),
+    shell: () => import('codemirror/mode/shell/shell'),
+    smarty: () => import('codemirror/mode/smarty/smarty'),
+    sql: () => import('codemirror/mode/sql/sql'),
+    swift: () => import('codemirror/mode/swift/swift'),
+    toml: () => import('codemirror/mode/toml/toml'),
+    twig: () => import('codemirror/mode/twig/twig'),
+    vue: () => import('codemirror/mode/vue/vue'),
+    xml: () => import('codemirror/mode/xml/xml'),
+    yaml: () => import('codemirror/mode/yaml/yaml'),
+};
 
 const findModeByFilename = (filename: string) => {
     for (let i = 0; i < modes.length; i++) {
@@ -156,7 +159,10 @@ export default ({
 }: Props) => {
     const [editor, setEditor] = useState<CodeMirror.Editor>();
 
-    const ref = useCallback((node) => {
+    const ref = useRef<HTMLTextAreaElement>(null);
+
+    useEffect(() => {
+        const node = ref.current;
         if (!node) return;
 
         const e = CodeMirror.fromTextArea(node, {
@@ -179,13 +185,13 @@ export default ({
             autocorrect: false,
             autocapitalize: false,
             lint: false,
-            // @ts-expect-error this property is actually used, the d.ts file for CodeMirror is incorrect.
             autoCloseBrackets: true,
             matchBrackets: true,
             gutters: ['CodeMirror-linenumbers', 'CodeMirror-foldgutter'],
         });
 
         setEditor(e);
+        return () => e.toTextArea();
     }, []);
 
     useEffect(() => {
@@ -197,7 +203,23 @@ export default ({
     }, [filename]);
 
     useEffect(() => {
-        editor && editor.setOption('mode', mode);
+        if (!editor) return;
+        const info = modes.find((item) => item.mime === mode || item.mimes?.includes(mode));
+        const load = info && modeLoaders[info.mode];
+        editor.setOption('mode', 'text/plain');
+        if (!load) return;
+
+        let current = true;
+        load()
+            .then(() => {
+                if (current) editor.setOption('mode', mode);
+            })
+            .catch(() => {
+                if (current) console.warn('Could not load syntax highlighting for this file.');
+            });
+        return () => {
+            current = false;
+        };
     }, [editor, mode]);
 
     useEffect(() => {
@@ -225,14 +247,21 @@ export default ({
             return;
         }
 
-        editor.addKeyMap({
+        const shortcuts = {
             'Ctrl-S': () => onContentSaved(),
             'Cmd-S': () => onContentSaved(),
-        });
+        };
+        editor.addKeyMap(shortcuts);
 
         fetchContent(() => Promise.resolve(editor.getValue()));
+
+        return () => editor.removeKeyMap(shortcuts);
     }, [editor, fetchContent, onContentSaved]);
 
+    const light = useLightTheme();
+    useEffect(() => {
+        editor?.setOption('theme', light ? 'default' : 'ayu-mirage');
+    }, [editor, light]);
     return (
         <EditorContainer style={style}>
             <textarea ref={ref} />

@@ -1,3 +1,4 @@
+import useLightTheme from '@/plugins/useLightTheme';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ITerminalOptions, Terminal } from 'xterm';
 import { FitAddon } from 'xterm-addon-fit';
@@ -10,12 +11,11 @@ import SpinnerOverlay from '@/components/elements/SpinnerOverlay';
 import { ServerContext } from '@/state/server';
 import { usePermissions } from '@/plugins/usePermissions';
 import { theme as th } from 'twin.macro';
-import useEventListener from '@/plugins/useEventListener';
 import { debounce } from 'debounce';
 import { usePersistedState } from '@/plugins/usePersistedState';
 import { SocketEvent, SocketRequest } from '@/components/server/events';
 import classNames from 'classnames';
-import { ChevronDoubleRightIcon } from '@heroicons/react/solid';
+import { ChevronsRightIcon } from 'lucide-react';
 
 import 'xterm/css/xterm.css';
 import styles from './style.module.css';
@@ -39,7 +39,8 @@ const theme = {
     brightMagenta: '#C792EA',
     brightCyan: '#89DDFF',
     brightWhite: '#ffffff',
-    selection: '#FAF089',
+    foreground: '#fafafa',
+    selection: '#46464d',
 };
 
 const terminalProps: ITerminalOptions = {
@@ -47,21 +48,17 @@ const terminalProps: ITerminalOptions = {
     cursorStyle: 'underline',
     allowTransparency: true,
     fontSize: 12,
-    fontFamily: th('fontFamily.mono'),
+    fontFamily: '"Geist Mono Variable",monospace',
     rows: 30,
     theme: theme,
 };
 
 export default () => {
-    const TERMINAL_PRELUDE = '\u001b[1m\u001b[33mcontainer@pterodactyl~ \u001b[0m';
+    const light = useLightTheme();
+    const TERMINAL_PRELUDE = '\u001b[1m\u001b[33mcontainer@ravensrc~ \u001b[0m';
     const ref = useRef<HTMLDivElement>(null);
     const terminal = useMemo(() => new Terminal({ ...terminalProps }), []);
-    const fitAddon = new FitAddon();
-    const searchAddon = new SearchAddon();
-    const searchBar = new SearchBarAddon({ searchAddon });
-    const webLinksAddon = new WebLinksAddon();
-    const unicode11Addon = new Unicode11Addon();
-    const scrollDownHelperAddon = new ScrollDownHelperAddon();
+    const fitAddon = useMemo(() => new FitAddon(), []);
     const { connected, instance } = ServerContext.useStoreState((state) => state.socket);
     const [canSendCommands] = usePermissions(['control.console']);
     const serverId = ServerContext.useStoreState((state) => state.server.data!.id);
@@ -125,12 +122,14 @@ export default () => {
 
     useEffect(() => {
         if (connected && ref.current && !terminal.element) {
+            const searchAddon = new SearchAddon();
+            const searchBar = new SearchBarAddon({ searchAddon });
             terminal.loadAddon(fitAddon);
             terminal.loadAddon(searchAddon);
             terminal.loadAddon(searchBar);
-            terminal.loadAddon(webLinksAddon);
-            terminal.loadAddon(unicode11Addon);
-            terminal.loadAddon(scrollDownHelperAddon);
+            terminal.loadAddon(new WebLinksAddon());
+            terminal.loadAddon(new Unicode11Addon());
+            terminal.loadAddon(new ScrollDownHelperAddon());
 
             terminal.open(ref.current);
 
@@ -155,16 +154,19 @@ export default () => {
                 return true;
             });
         }
-    }, [terminal, connected]);
+    }, [terminal, connected, fitAddon]);
 
-    useEventListener(
-        'resize',
-        debounce(() => {
-            if (terminal.element) {
-                fitAddon.fit();
-            }
-        }, 100)
-    );
+    useEffect(() => {
+        const fit = debounce(() => {
+            if (terminal.element) fitAddon.fit();
+        }, 100);
+        window.addEventListener('resize', fit);
+        return () => {
+            window.removeEventListener('resize', fit);
+            fit.clear();
+            terminal.dispose();
+        };
+    }, [terminal, fitAddon]);
 
     useEffect(() => {
         const listeners: Record<string, (s: string) => void> = {
@@ -198,6 +200,25 @@ export default () => {
         };
     }, [connected, instance]);
 
+    useEffect(() => {
+        terminal.options.theme = light
+            ? {
+                  ...theme,
+                  background: '#ffffff',
+                  foreground: '#111111',
+                  brightBlack: '#595961',
+                  green: '#097549',
+                  yellow: '#945400',
+                  cyan: '#007080',
+                  white: '#333333',
+                  brightWhite: '#111111',
+                  brightGreen: '#087344',
+                  brightYellow: '#915700',
+                  brightCyan: '#066565',
+                  selection: '#dedee2',
+              }
+            : theme;
+    }, [terminal, light]);
     return (
         <div className={classNames(styles.terminal, 'relative')}>
             <SpinnerOverlay visible={!connected} size={'large'} />
@@ -226,7 +247,7 @@ export default () => {
                             styles.command_icon
                         )}
                     >
-                        <ChevronDoubleRightIcon className={'w-4 h-4'} />
+                        <ChevronsRightIcon className={'w-4 h-4'} />
                     </div>
                 </div>
             )}

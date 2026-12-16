@@ -1,11 +1,8 @@
 @section('settings::notice')
-    @if(config('pterodactyl.load_environment_only', false))
-        <div class="row">
-            <div class="col-xs-12">
-                <div class="alert alert-danger">
-                    Your Panel is currently configured to read settings from the environment only. You will need to set <code>APP_ENVIRONMENT_ONLY=false</code> in your environment file in order to load settings dynamically.
-                </div>
-            </div>
+    @if(config('ravensrc.load_environment_only'))
+        <div class="notice info" role="status">
+            Settings are read-only. To enable editing, set <code>APP_ENVIRONMENT_ONLY=false</code>
+            in the server’s <code>.env</code> file and run <code>php artisan config:clear</code>.
         </div>
     @endif
 @endsection

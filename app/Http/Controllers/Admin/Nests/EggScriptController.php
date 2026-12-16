@@ -1,16 +1,16 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Admin\Nests;
+namespace ravensrc\Http\Controllers\Admin\Nests;
 
+use ravensrc\Models\Egg;
 use Illuminate\View\View;
-use Pterodactyl\Models\Egg;
 use Illuminate\Http\RedirectResponse;
 use Prologue\Alerts\AlertsMessageBag;
+use ravensrc\Http\Controllers\Controller;
 use Illuminate\View\Factory as ViewFactory;
-use Pterodactyl\Http\Controllers\Controller;
-use Pterodactyl\Services\Eggs\Scripts\InstallScriptService;
-use Pterodactyl\Contracts\Repository\EggRepositoryInterface;
-use Pterodactyl\Http\Requests\Admin\Egg\EggScriptFormRequest;
+use ravensrc\Services\Eggs\Scripts\InstallScriptService;
+use ravensrc\Contracts\Repository\EggRepositoryInterface;
+use ravensrc\Http\Requests\Admin\Egg\EggScriptFormRequest;
 
 class EggScriptController extends Controller
 {
@@ -33,8 +33,8 @@ class EggScriptController extends Controller
         $egg = $this->repository->getWithCopyAttributes($egg);
         $copy = $this->repository->findWhere([
             ['copy_script_from', '=', null],
-            ['nest_id', '=', $egg->nest_id],
-            ['id', '!=', $egg],
+
+            ['id', '!=', $egg->id],
         ]);
 
         $rely = $this->repository->findWhere([
@@ -51,9 +51,9 @@ class EggScriptController extends Controller
     /**
      * Handle a request to update the installation script for an Egg.
      *
-     * @throws \Pterodactyl\Exceptions\Model\DataValidationException
-     * @throws \Pterodactyl\Exceptions\Repository\RecordNotFoundException
-     * @throws \Pterodactyl\Exceptions\Service\Egg\InvalidCopyFromException
+     * @throws \ravensrc\Exceptions\Model\DataValidationException
+     * @throws \ravensrc\Exceptions\Repository\RecordNotFoundException
+     * @throws \ravensrc\Exceptions\Service\Egg\InvalidCopyFromException
      */
     public function update(EggScriptFormRequest $request, Egg $egg): RedirectResponse
     {

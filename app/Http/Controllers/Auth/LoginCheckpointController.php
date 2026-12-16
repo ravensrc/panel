@@ -1,18 +1,18 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Auth;
+namespace ravensrc\Http\Controllers\Auth;
 
 use Carbon\Carbon;
+use ravensrc\Models\User;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
-use Pterodactyl\Models\User;
 use Illuminate\Http\JsonResponse;
 use PragmaRX\Google2FA\Google2FA;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Contracts\Encryption\Encrypter;
+use ravensrc\Events\Auth\ProvidedAuthenticationToken;
+use ravensrc\Http\Requests\Auth\LoginCheckpointRequest;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Pterodactyl\Events\Auth\ProvidedAuthenticationToken;
-use Pterodactyl\Http\Requests\Auth\LoginCheckpointRequest;
 use Illuminate\Contracts\Validation\Factory as ValidationFactory;
 
 class LoginCheckpointController extends AbstractLoginController
@@ -67,7 +67,7 @@ class LoginCheckpointController extends AbstractLoginController
             if ($this->isValidRecoveryToken($user, $recoveryToken)) {
                 Event::dispatch(new ProvidedAuthenticationToken($user, true));
 
-                return $this->sendLoginResponse($user, $request);
+                return $this->sendLoginResponse($user, $request, $details['remember'] ?? true, ($details['method'] ?? 'Password') . ' + 2FA');
             }
         } else {
             $decrypted = $this->encrypter->decrypt($user->totp_secret);
@@ -79,7 +79,7 @@ class LoginCheckpointController extends AbstractLoginController
                 $decrypted,
                 $request->input('authentication_code') ?? '',
                 $oldTimestamp,
-                config('pterodactyl.auth.2fa.window') ?? 1,
+                config('ravensrc.auth.2fa.window') ?? 1,
             );
 
             if ($verified !== false) {
@@ -87,7 +87,7 @@ class LoginCheckpointController extends AbstractLoginController
 
                 Event::dispatch(new ProvidedAuthenticationToken($user));
 
-                return $this->sendLoginResponse($user, $request);
+                return $this->sendLoginResponse($user, $request, $details['remember'] ?? true, ($details['method'] ?? 'Password') . ' + 2FA');
             }
         }
 

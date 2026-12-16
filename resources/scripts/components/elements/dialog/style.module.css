@@ -3,16 +3,19 @@
 }
 
 .panel {
-    @apply relative bg-gray-600 rounded max-w-xl w-full mx-auto shadow-lg text-left;
-    @apply ring-4 ring-gray-800 ring-opacity-80;
+    @apply relative rounded-xl max-w-xl w-full mx-auto shadow-lg text-left;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
 }
 
 .title {
-    @apply font-header text-xl font-medium mb-2 text-gray-50 pr-4;
+    @apply font-header text-xl font-medium mb-2 pr-4;
 }
 
 .close_icon {
-    @apply w-5 h-5 group-hover:rotate-90 transition-transform duration-100;
+    @apply w-5 h-5 group-hover:opacity-75 transition-transform duration-100;
 }
 
 .dialog_icon {
@@ -31,6 +34,7 @@
     }
 
     &.info {
-        @apply bg-primary-500 text-primary-50;
+        background: var(--ink);
+        color: var(--bg);
     }
 }

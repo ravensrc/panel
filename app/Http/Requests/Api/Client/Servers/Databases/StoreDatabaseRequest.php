@@ -1,16 +1,16 @@
 <?php
 
-namespace Pterodactyl\Http\Requests\Api\Client\Servers\Databases;
+namespace ravensrc\Http\Requests\Api\Client\Servers\Databases;
 
+use ravensrc\Models\Server;
 use Webmozart\Assert\Assert;
-use Pterodactyl\Models\Server;
+use ravensrc\Models\Database;
 use Illuminate\Validation\Rule;
-use Pterodactyl\Models\Database;
-use Pterodactyl\Models\Permission;
+use ravensrc\Models\Permission;
 use Illuminate\Database\Query\Builder;
-use Pterodactyl\Contracts\Http\ClientPermissionsRequest;
-use Pterodactyl\Http\Requests\Api\Client\ClientApiRequest;
-use Pterodactyl\Services\Databases\DatabaseManagementService;
+use ravensrc\Contracts\Http\ClientPermissionsRequest;
+use ravensrc\Http\Requests\Api\Client\ClientApiRequest;
+use ravensrc\Services\Databases\DatabaseManagementService;
 
 class StoreDatabaseRequest extends ClientApiRequest implements ClientPermissionsRequest
 {

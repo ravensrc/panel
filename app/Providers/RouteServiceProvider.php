@@ -1,16 +1,16 @@
 <?php
 
-namespace Pterodactyl\Providers;
+namespace ravensrc\Providers;
 
 use Illuminate\Http\Request;
-use Pterodactyl\Models\Database;
-use Pterodactyl\Enum\ResourceLimit;
+use ravensrc\Models\Database;
+use ravensrc\Enum\ResourceLimit;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Cache\RateLimiting\Limit;
+use ravensrc\Http\Middleware\TrimStrings;
 use Illuminate\Support\Facades\RateLimiter;
-use Pterodactyl\Http\Middleware\TrimStrings;
-use Pterodactyl\Http\Middleware\AdminAuthenticate;
-use Pterodactyl\Http\Middleware\RequireTwoFactorAuthentication;
+use ravensrc\Http\Middleware\AdminAuthenticate;
+use ravensrc\Http\Middleware\RequireTwoFactorAuthentication;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 
 class RouteServiceProvider extends ServiceProvider

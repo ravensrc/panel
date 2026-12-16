@@ -1,6 +1,6 @@
 <?php
 
-namespace Pterodactyl\Models\Filters;
+namespace ravensrc\Models\Filters;
 
 use Spatie\QueryBuilder\Filters\Filter;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,7 +29,6 @@ class AdminServerFilter implements Filter
                     ->orWhereRaw('LOWER(users.username) LIKE ?', ["%$value%"])
                     ->orWhereRaw('LOWER(users.email) LIKE ?', ["$value%"])
                     ->orWhereRaw('LOWER(servers.name) LIKE ?', ["%$value%"]);
-            })
-            ->groupBy('servers.id');
+            });
     }
 }

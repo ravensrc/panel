@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Exceptions\Transformer;
+namespace ravensrc\Exceptions\Transformer;
 
-use Pterodactyl\Exceptions\PterodactylException;
+use ravensrc\Exceptions\ravensrcException;
 
-class InvalidTransformerLevelException extends PterodactylException
+class InvalidTransformerLevelException extends ravensrcException
 {
 }

@@ -6,11 +6,11 @@ return [
     |--------------------------------------------------------------------------
     | Application Version
     |--------------------------------------------------------------------------
-    | This value is set when creating a Pterodactyl release. You should not
+    | This value is set when creating a RavenSRC Panel release. You should not
     | change this value if you are not maintaining your own internal versions.
     */
 
-    'version' => 'canary',
+    'version' => '1.0.0',
 
     /*
     |--------------------------------------------------------------------------
@@ -23,7 +23,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Pterodactyl'),
+    'name' => env('APP_NAME', 'RavenSRC'),
 
     /*
     |--------------------------------------------------------------------------
@@ -190,16 +190,15 @@ return [
         /*
          * Application Service Providers...
          */
-        Pterodactyl\Providers\ActivityLogServiceProvider::class,
-        Pterodactyl\Providers\AppServiceProvider::class,
-        Pterodactyl\Providers\AuthServiceProvider::class,
-        Pterodactyl\Providers\BackupsServiceProvider::class,
-        Pterodactyl\Providers\BladeServiceProvider::class,
-        Pterodactyl\Providers\EventServiceProvider::class,
-        Pterodactyl\Providers\HashidsServiceProvider::class,
-        Pterodactyl\Providers\RouteServiceProvider::class,
-        Pterodactyl\Providers\RepositoryServiceProvider::class,
-        Pterodactyl\Providers\ViewComposerServiceProvider::class,
+        ravensrc\Providers\ActivityLogServiceProvider::class,
+        ravensrc\Providers\AppServiceProvider::class,
+        ravensrc\Providers\AuthServiceProvider::class,
+        ravensrc\Providers\BackupsServiceProvider::class,
+        ravensrc\Providers\BladeServiceProvider::class,
+        ravensrc\Providers\EventServiceProvider::class,
+        ravensrc\Providers\HashidsServiceProvider::class,
+        ravensrc\Providers\RouteServiceProvider::class,
+        ravensrc\Providers\RepositoryServiceProvider::class,
 
         /*
          * Additional Dependencies
@@ -222,11 +221,11 @@ return [
         'Alert' => Prologue\Alerts\Facades\Alert::class,
         'Carbon' => Carbon\Carbon::class,
         'JavaScript' => Laracasts\Utilities\JavaScript\JavaScriptFacade::class,
-        'Theme' => Pterodactyl\Extensions\Facades\Theme::class,
+        'Theme' => ravensrc\Extensions\Facades\Theme::class,
 
         // Custom Facades
-        'Activity' => Pterodactyl\Facades\Activity::class,
-        'LogBatch' => Pterodactyl\Facades\LogBatch::class,
-        'LogTarget' => Pterodactyl\Facades\LogTarget::class,
+        'Activity' => ravensrc\Facades\Activity::class,
+        'LogBatch' => ravensrc\Facades\LogBatch::class,
+        'LogTarget' => ravensrc\Facades\LogTarget::class,
     ])->toArray(),
 ];

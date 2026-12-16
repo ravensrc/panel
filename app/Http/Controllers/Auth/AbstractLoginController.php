@@ -1,17 +1,20 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Auth;
+namespace ravensrc\Http\Controllers\Auth;
 
+use ravensrc\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
-use Pterodactyl\Models\User;
+use ravensrc\Facades\Activity;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Container\Container;
 use Illuminate\Support\Facades\Event;
-use Pterodactyl\Events\Auth\DirectLogin;
-use Pterodactyl\Exceptions\DisplayException;
-use Pterodactyl\Http\Controllers\Controller;
+use ravensrc\Events\Auth\DirectLogin;
+use ravensrc\Exceptions\DisplayException;
+use ravensrc\Http\Controllers\Controller;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 
@@ -49,7 +52,7 @@ abstract class AbstractLoginController extends Controller
     /**
      * Get the failed login response instance.
      *
-     * @return never-return
+     * @return never
      *
      * @throws DisplayException
      */
@@ -70,16 +73,17 @@ abstract class AbstractLoginController extends Controller
     /**
      * Send the response after the user was authenticated.
      */
-    protected function sendLoginResponse(User $user, Request $request): JsonResponse
+    protected function sendLoginResponse(User $user, Request $request, bool $remember = true, string $method = 'Password'): JsonResponse
     {
         $request->session()->remove('auth_confirmation_token');
         $request->session()->regenerate();
 
         $this->clearLoginAttempts($request);
 
-        $this->auth->guard()->login($user, true);
+        \ravensrc\Services\BrowserSessions::open($request, $user, $remember, $method);
+        $this->auth->guard()->login($user, $remember);
 
-        Event::dispatch(new DirectLogin($user, true));
+        Event::dispatch(new DirectLogin($user, $remember));
 
         return new JsonResponse([
             'data' => [
@@ -104,5 +108,29 @@ abstract class AbstractLoginController extends Controller
     protected function fireFailedLoginEvent(?Authenticatable $user = null, array $credentials = [])
     {
         Event::dispatch(new Failed('auth', $user, $credentials));
+    }
+
+    protected function completeAuthentication(Request $request, User $user, string $method = 'Password'): JsonResponse
+    {
+        if (!$user->use_totp) {
+            return $this->sendLoginResponse($user, $request, $request->boolean('remember', true), $method);
+        }
+
+        Activity::event('auth:checkpoint')->withRequestMetadata()->subject($user)->log();
+
+        $request->session()->put('auth_confirmation_token', [
+            'user_id' => $user->id,
+            'method' => $method,
+            'remember' => $request->boolean('remember', true),
+            'token_value' => $token = Str::random(64),
+            'expires_at' => CarbonImmutable::now()->addMinutes(5),
+        ]);
+
+        return new JsonResponse([
+            'data' => [
+                'complete' => false,
+                'confirmation_token' => $token,
+            ],
+        ]);
     }
 }

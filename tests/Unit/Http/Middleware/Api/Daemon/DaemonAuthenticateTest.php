@@ -1,16 +1,16 @@
 <?php
 
-namespace Pterodactyl\Tests\Unit\Http\Middleware\Api\Daemon;
+namespace ravensrc\Tests\Unit\Http\Middleware\Api\Daemon;
 
 use Mockery as m;
+use ravensrc\Models\Node;
 use Mockery\MockInterface;
-use Pterodactyl\Models\Node;
 use Illuminate\Contracts\Encryption\Encrypter;
-use Pterodactyl\Repositories\Eloquent\NodeRepository;
+use ravensrc\Repositories\Eloquent\NodeRepository;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Pterodactyl\Exceptions\Repository\RecordNotFoundException;
-use Pterodactyl\Http\Middleware\Api\Daemon\DaemonAuthenticate;
-use Pterodactyl\Tests\Unit\Http\Middleware\MiddlewareTestCase;
+use ravensrc\Exceptions\Repository\RecordNotFoundException;
+use ravensrc\Http\Middleware\Api\Daemon\DaemonAuthenticate;
+use ravensrc\Tests\Unit\Http\Middleware\MiddlewareTestCase;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
@@ -135,7 +135,7 @@ class DaemonAuthenticateTest extends MiddlewareTestCase
      * Provides different tokens that should trigger a bad request exception due to
      * their formatting.
      *
-     * @return array|\string[][]
+     * @return array|string[][]
      */
     public static function badTokenDataProvider(): array
     {

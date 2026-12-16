@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Spinner from '@/components/elements/Spinner';
 import tw from 'twin.macro';
@@ -14,6 +15,7 @@ export interface RequiredModalProps {
 }
 
 export interface ModalProps extends RequiredModalProps {
+    children?: React.ReactNode;
     dismissable?: boolean;
     closeOnEscape?: boolean;
     closeOnBackground?: boolean;
@@ -27,9 +29,10 @@ export const ModalMask = styled.div`
 
 const ModalContainer = styled.div<{ alignTop?: boolean }>`
     max-width: 95%;
-    max-height: calc(100vh - 8rem);
+    max-height: calc(100dvh - 7rem);
+    outline: none;
     ${breakpoint('md')`max-width: 75%`};
-    ${breakpoint('lg')`max-width: 50%`};
+    ${breakpoint('lg')`max-width: min(740px, 65%)`};
 
     ${tw`relative flex flex-col w-full m-auto`};
     ${(props) =>
@@ -42,12 +45,8 @@ const ModalContainer = styled.div<{ alignTop?: boolean }>`
     margin-bottom: auto;
 
     & > .close-icon {
-        ${tw`absolute right-0 p-2 text-white cursor-pointer opacity-50 transition-all duration-150 ease-linear hover:opacity-100`};
+        ${tw`absolute right-0 p-2 text-white cursor-pointer opacity-75 transition-all duration-150 ease-linear hover:opacity-100`};
         top: -2.5rem;
-
-        &:hover {
-            ${tw`transform rotate-90`}
-        }
 
         & > svg {
             ${tw`w-6 h-6`};
@@ -69,7 +68,7 @@ const Modal: React.FC<ModalProps> = ({
     const [render, setRender] = useState(visible);
 
     const isDismissable = useMemo(() => {
-        return (dismissable || true) && !(showSpinnerOverlay || false);
+        return (dismissable ?? true) && !(showSpinnerOverlay || false);
     }, [dismissable, showSpinnerOverlay]);
 
     useEffect(() => {
@@ -86,9 +85,34 @@ const Modal: React.FC<ModalProps> = ({
     }, [isDismissable, closeOnEscape, render]);
 
     useEffect(() => setRender(visible), [visible]);
+    const dialog = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (!render) return;
+        const previous = document.activeElement;
+        const box = dialog.current;
+        if (!box) return;
+        if (!box.contains(previous)) box.focus();
+        const trap = (event: KeyboardEvent) => {
+            if (event.key !== 'Tab' || !box.contains(document.activeElement)) return;
+            const focusable = Array.from(
+                box.querySelectorAll<HTMLElement>('a[href],button,input,textarea,select,[tabindex]')
+            ).filter((item) => item.tabIndex >= 0 && !item.matches(':disabled') && item.getClientRects().length);
+            const first = focusable[0] || box;
+            const last = focusable[focusable.length - 1] || box;
+            if (document.activeElement === box || document.activeElement === (event.shiftKey ? first : last)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+            }
+        };
+        box.addEventListener('keydown', trap);
+        return () => {
+            box.removeEventListener('keydown', trap);
+            if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+        };
+    }, [render]);
 
     return (
-        <Fade in={render} timeout={150} appear={appear || true} unmountOnExit onExited={() => onDismissed()}>
+        <Fade in={render} appear={appear ?? true} onExited={() => onDismissed()}>
             <ModalMask
                 onClick={(e) => e.stopPropagation()}
                 onContextMenu={(e) => e.stopPropagation()}
@@ -101,26 +125,26 @@ const Modal: React.FC<ModalProps> = ({
                     }
                 }}
             >
-                <ModalContainer alignTop={top}>
+                <ModalContainer
+                    ref={dialog}
+                    role='dialog'
+                    aria-modal='true'
+                    aria-label='Dialog'
+                    tabIndex={-1}
+                    alignTop={top}
+                >
                     {isDismissable && (
-                        <div className={'close-icon'} onClick={() => setRender(false)}>
-                            <svg
-                                xmlns={'http://www.w3.org/2000/svg'}
-                                fill={'none'}
-                                viewBox={'0 0 24 24'}
-                                stroke={'currentColor'}
-                            >
-                                <path
-                                    strokeLinecap={'round'}
-                                    strokeLinejoin={'round'}
-                                    strokeWidth={'2'}
-                                    d={'M6 18L18 6M6 6l12 12'}
-                                />
-                            </svg>
-                        </div>
+                        <button
+                            type='button'
+                            aria-label='Close dialog'
+                            className={'close-icon'}
+                            onClick={() => setRender(false)}
+                        >
+                            <X size={20} />
+                        </button>
                     )}
                     {showSpinnerOverlay && (
-                        <Fade timeout={150} appear in>
+                        <Fade appear in>
                             <div
                                 css={tw`absolute w-full h-full rounded flex items-center justify-center`}
                                 style={{ background: 'hsla(211, 10%, 53%, 0.35)', zIndex: 9999 }}
@@ -130,7 +154,7 @@ const Modal: React.FC<ModalProps> = ({
                         </Fade>
                     )}
                     <div
-                        css={tw`bg-neutral-800 p-3 sm:p-4 md:p-6 rounded shadow-md overflow-y-scroll transition-all duration-150`}
+                        css={tw`bg-neutral-800 p-3 sm:p-4 md:p-6 rounded-xl border border-neutral-600 shadow-xl overflow-y-auto transition-all duration-150`}
                     >
                         {children}
                     </div>

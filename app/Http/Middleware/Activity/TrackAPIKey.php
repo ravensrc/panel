@@ -1,10 +1,10 @@
 <?php
 
-namespace Pterodactyl\Http\Middleware\Activity;
+namespace ravensrc\Http\Middleware\Activity;
 
+use ravensrc\Models\ApiKey;
 use Illuminate\Http\Request;
-use Pterodactyl\Models\ApiKey;
-use Pterodactyl\Facades\LogTarget;
+use ravensrc\Facades\LogTarget;
 
 class TrackAPIKey
 {

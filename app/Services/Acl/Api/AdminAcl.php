@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Services\Acl\Api;
+namespace ravensrc\Services\Acl\Api;
 
-use Pterodactyl\Models\ApiKey;
+use ravensrc\Models\ApiKey;
 
 class AdminAcl
 {

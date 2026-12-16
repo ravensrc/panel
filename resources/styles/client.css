@@ -1,0 +1,311 @@
+@import './base.css';
+@import './workspace.css';
+@import './shell.css';
+body svg.lucide {
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+    stroke-width: 1.8;
+}
+body .panel-header {
+    border-bottom: 1px solid var(--line);
+}
+.panel-header .panel-tools {
+    max-width: 1232px;
+    min-height: 66px;
+    margin: auto;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+.panel-header .brand {
+    margin-right: auto;
+}
+.panel-header nav {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+}
+.panel-header nav > :is(a, button) {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    color: var(--muted);
+    border-radius: 7px;
+}
+.panel-header nav > :is(a, button):is(.active, :hover) {
+    background: var(--surface);
+    color: var(--ink);
+}
+.panel-header nav .lucide {
+    width: 18px;
+    height: 18px;
+}
+.page-title {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.page-title h1,
+.auth h1 {
+    font-size: 26px;
+    letter-spacing: -0.045em;
+}
+.empty-state,
+.skeletons div {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 36px 16px;
+    color: var(--muted);
+    text-align: center;
+}
+.skeletons div {
+    margin-bottom: 8px;
+    background: var(--surface);
+    animation: breathe 1.4s alternate infinite;
+}
+@keyframes breathe {
+    to {
+        opacity: 0.4;
+    }
+}
+body
+    :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']), textarea, select):not(.peer):not(.xterm-helper-textarea):not(.CodeMirror
+        textarea):not([type='hidden']) {
+    background-color: var(--surface);
+    border: 1px solid var(--strong);
+    border-radius: 7px;
+    color: var(--ink);
+    font: 400 14px/1.5 var(--sans);
+    padding: 9px 12px;
+    box-shadow: none;
+}
+body select:not([multiple]) {
+    padding-right: 34px !important;
+}
+body .input-help {
+    color: var(--muted) !important;
+    line-height: 1.5;
+}
+body .input-help.error,
+body [aria-invalid='true'] {
+    color: var(--danger) !important;
+    border-color: var(--danger) !important;
+}
+body input::placeholder,
+body textarea::placeholder {
+    color: var(--muted);
+}
+body :is(input, textarea, select):disabled {
+    opacity: 0.65;
+}
+body .CodeMirror {
+    font: 13px/1.65 var(--mono);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+body .auth-page {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 76px 22px 52px;
+    grid-template-columns: minmax(0, 1fr);
+}
+.auth {
+    width: min(100%, 352px);
+}
+.auth .themes {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+}
+.auth .brand {
+    display: flex;
+    width: max-content;
+    margin: 0 auto 24px;
+}
+.auth h1 {
+    text-align: center;
+    margin: 0 0 26px;
+}
+.auth form {
+    display: grid;
+    gap: 17px;
+    margin: 0;
+}
+.auth form > div {
+    margin: 0;
+}
+.auth form > div:has(.grecaptcha-badge) {
+    position: absolute;
+}
+.auth form label {
+    display: block;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: none;
+    margin-bottom: 7px;
+}
+.auth .password-field > div:first-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+.auth form a,
+.auth form button[type='button']:not(:disabled),
+.auth footer {
+    color: var(--muted);
+    font-size: 13px;
+    text-transform: none;
+    letter-spacing: inherit;
+}
+.auth a:not(.brand):hover,
+.auth form button[type='button']:not(:disabled):hover {
+    color: var(--ink);
+    text-decoration: underline;
+}
+.auth form .remember {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 400;
+    margin: 0;
+}
+.remember input {
+    width: 15px;
+    height: 15px;
+}
+.auth hr {
+    border-color: var(--line);
+    margin: 3px 0;
+}
+.auth .passkey {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 6px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    color: var(--muted);
+    font-weight: 500;
+}
+.passkey small {
+    font-size: 11px;
+    font-weight: 400;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1px 5px;
+}
+.auth footer {
+    text-align: center;
+    margin-top: 30px;
+}
+.auth footer a {
+    color: var(--second);
+}
+@media (max-width: 640px) {
+    .panel-header .panel-tools {
+        gap: 6px;
+        padding: 9px 12px;
+        flex-wrap: wrap;
+        min-height: 56px;
+    }
+    .panel-header .brand span {
+        display: none;
+    }
+    .panel-header nav {
+        gap: 0;
+    }
+    .panel-header nav > :is(a, button) {
+        width: 32px;
+    }
+    .panel-header .themes button {
+        padding: 5px;
+    }
+    .auth .themes {
+        right: 16px;
+        top: 14px;
+    }
+    body input:not([type='checkbox']),
+    body textarea,
+    body select {
+        font-size: 16px !important;
+    }
+}
+@media (max-width: 360px) {
+    .panel-header .brand svg {
+        width: 27px;
+    }
+    .panel-header nav > :is(a, button) {
+        width: 29px;
+    }
+    .panel-header .panel-tools {
+        padding-inline: 7px;
+    }
+}
+
+.auth [role='alert'] {
+    margin-bottom: 18px;
+}
+body .section-title {
+    font-size: 23px;
+    letter-spacing: -0.04em;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.section-title span {
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: -0.015em;
+    max-width: 46%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.section-title .lucide {
+    color: var(--muted);
+}
+body :is(.text-red-200, .text-red-300, .text-red-400) {
+    color: var(--danger);
+}
+body :is(.text-green-300, .text-green-400) {
+    color: var(--good);
+}
+body :is(.text-yellow-300, .text-yellow-400) {
+    color: var(--warn);
+}
+body :is(button, a):disabled {
+    cursor: not-allowed;
+}
+body [role='tooltip'] {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    border-radius: 7px;
+}
+body :is(.CodeMirror, .xterm) {
+    font-family: var(--mono);
+}
+body .xterm textarea.xterm-helper-textarea {
+    outline: none !important;
+}
+@media (max-width: 640px) {
+    .panel-header .panel-tools {
+        justify-content: space-between;
+    }
+    .auth .brand {
+        margin-bottom: 20px;
+    }
+}

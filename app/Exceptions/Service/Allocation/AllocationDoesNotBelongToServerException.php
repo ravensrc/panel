@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Exceptions\Service\Allocation;
+namespace ravensrc\Exceptions\Service\Allocation;
 
-use Pterodactyl\Exceptions\PterodactylException;
+use ravensrc\Exceptions\ravensrcException;
 
-class AllocationDoesNotBelongToServerException extends PterodactylException
+class AllocationDoesNotBelongToServerException extends ravensrcException
 {
 }

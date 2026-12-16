@@ -1,12 +1,12 @@
 <?php
 
-namespace Pterodactyl\Services\Eggs\Sharing;
+namespace ravensrc\Services\Eggs\Sharing;
 
 use Carbon\Carbon;
-use Pterodactyl\Models\Egg;
+use ravensrc\Models\Egg;
+use ravensrc\Models\EggVariable;
 use Illuminate\Support\Collection;
-use Pterodactyl\Models\EggVariable;
-use Pterodactyl\Contracts\Repository\EggRepositoryInterface;
+use ravensrc\Contracts\Repository\EggRepositoryInterface;
 
 class EggExporterService
 {
@@ -20,20 +20,21 @@ class EggExporterService
     /**
      * Return a JSON representation of an egg and its variables.
      *
-     * @throws \Pterodactyl\Exceptions\Repository\RecordNotFoundException
+     * @throws \ravensrc\Exceptions\Repository\RecordNotFoundException
      */
     public function handle(int $egg): string
     {
         $egg = $this->repository->getWithExportAttributes($egg);
 
         $struct = [
-            '_comment' => 'DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO',
+            '_comment' => 'DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY ravensrc Panel - ravensrc.net',
             'meta' => [
                 'version' => Egg::EXPORT_VERSION,
                 'update_url' => $egg->update_url,
             ],
             'exported_at' => Carbon::now()->toAtomString(),
             'name' => $egg->name,
+            'ravensrc' => $egg->only(['category', 'artwork', 'icon']),
             'author' => $egg->author,
             'description' => $egg->description,
             'features' => $egg->features,

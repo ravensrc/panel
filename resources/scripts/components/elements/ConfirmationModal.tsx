@@ -5,6 +5,7 @@ import asModal from '@/hoc/asModal';
 import ModalContext from '@/context/ModalContext';
 
 type Props = {
+    children?: React.ReactNode;
     title: string;
     buttonText: string;
     onConfirmed: () => void;

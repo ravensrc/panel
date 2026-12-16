@@ -1,23 +1,23 @@
 <?php
 
-namespace Pterodactyl\Services\Servers;
+namespace ravensrc\Services\Servers;
 
 use Ramsey\Uuid\Uuid;
+use ravensrc\Models\Egg;
+use ravensrc\Models\User;
 use Illuminate\Support\Arr;
-use Pterodactyl\Models\Egg;
-use Pterodactyl\Models\User;
+use ravensrc\Models\Server;
 use Webmozart\Assert\Assert;
-use Pterodactyl\Models\Server;
+use ravensrc\Models\Allocation;
 use Illuminate\Support\Collection;
-use Pterodactyl\Models\Allocation;
 use Illuminate\Database\ConnectionInterface;
-use Pterodactyl\Models\Objects\DeploymentObject;
-use Pterodactyl\Repositories\Eloquent\ServerRepository;
-use Pterodactyl\Repositories\Wings\DaemonServerRepository;
-use Pterodactyl\Services\Deployment\FindViableNodesService;
-use Pterodactyl\Repositories\Eloquent\ServerVariableRepository;
-use Pterodactyl\Services\Deployment\AllocationSelectionService;
-use Pterodactyl\Exceptions\Http\Connection\DaemonConnectionException;
+use ravensrc\Models\Objects\DeploymentObject;
+use ravensrc\Repositories\Eloquent\ServerRepository;
+use ravensrc\Repositories\Wings\DaemonServerRepository;
+use ravensrc\Services\Deployment\FindViableNodesService;
+use ravensrc\Repositories\Eloquent\ServerVariableRepository;
+use ravensrc\Services\Deployment\AllocationSelectionService;
+use ravensrc\Exceptions\Http\Connection\DaemonConnectionException;
 
 class ServerCreationService
 {
@@ -43,11 +43,11 @@ class ServerCreationService
      * no node_id the node_is will be picked from the allocation.
      *
      * @throws \Throwable
-     * @throws \Pterodactyl\Exceptions\DisplayException
+     * @throws \ravensrc\Exceptions\DisplayException
      * @throws \Illuminate\Validation\ValidationException
-     * @throws \Pterodactyl\Exceptions\Repository\RecordNotFoundException
-     * @throws \Pterodactyl\Exceptions\Service\Deployment\NoViableNodeException
-     * @throws \Pterodactyl\Exceptions\Service\Deployment\NoViableAllocationException
+     * @throws \ravensrc\Exceptions\Repository\RecordNotFoundException
+     * @throws \ravensrc\Exceptions\Service\Deployment\NoViableNodeException
+     * @throws \ravensrc\Exceptions\Service\Deployment\NoViableAllocationException
      */
     public function handle(array $data, ?DeploymentObject $deployment = null): Server
     {
@@ -109,9 +109,9 @@ class ServerCreationService
     /**
      * Gets an allocation to use for automatic deployment.
      *
-     * @throws \Pterodactyl\Exceptions\DisplayException
-     * @throws \Pterodactyl\Exceptions\Service\Deployment\NoViableAllocationException
-     * @throws \Pterodactyl\Exceptions\Service\Deployment\NoViableNodeException
+     * @throws \ravensrc\Exceptions\DisplayException
+     * @throws \ravensrc\Exceptions\Service\Deployment\NoViableAllocationException
+     * @throws \ravensrc\Exceptions\Service\Deployment\NoViableNodeException
      */
     private function configureDeployment(array $data, DeploymentObject $deployment): Allocation
     {
@@ -130,7 +130,7 @@ class ServerCreationService
     /**
      * Store the server in the database and return the model.
      *
-     * @throws \Pterodactyl\Exceptions\Model\DataValidationException
+     * @throws \ravensrc\Exceptions\Model\DataValidationException
      */
     private function createModel(array $data): Server
     {

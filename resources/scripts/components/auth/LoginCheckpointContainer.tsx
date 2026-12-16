@@ -27,12 +27,12 @@ const LoginCheckpointContainer = () => {
     const [isMissingDevice, setIsMissingDevice] = useState(false);
 
     return (
-        <LoginFormContainer title={'Device Checkpoint'} css={tw`w-full flex`}>
+        <LoginFormContainer title={'Two-factor authentication'}>
             <div css={tw`mt-6`}>
                 <Field
                     light
                     name={isMissingDevice ? 'recoveryCode' : 'code'}
-                    title={isMissingDevice ? 'Recovery Code' : 'Authentication Code'}
+                    label={isMissingDevice ? 'Recovery Code' : 'Authentication Code'}
                     description={
                         isMissingDevice
                             ? 'Enter one of the recovery codes generated when you setup 2-Factor authentication on this account in order to continue.'
@@ -49,24 +49,19 @@ const LoginCheckpointContainer = () => {
                 </Button>
             </div>
             <div css={tw`mt-6 text-center`}>
-                <span
+                <button
+                    type='button'
                     onClick={() => {
                         setFieldValue('code', '');
                         setFieldValue('recoveryCode', '');
                         setIsMissingDevice((s) => !s);
                     }}
-                    css={tw`cursor-pointer text-xs text-neutral-500 tracking-wide uppercase no-underline hover:text-neutral-700`}
                 >
-                    {!isMissingDevice ? "I've Lost My Device" : 'I Have My Device'}
-                </span>
+                    {!isMissingDevice ? 'Use a recovery code' : 'Use an authentication code'}
+                </button>
             </div>
             <div css={tw`mt-6 text-center`}>
-                <Link
-                    to={'/auth/login'}
-                    css={tw`text-xs text-neutral-500 tracking-wide uppercase no-underline hover:text-neutral-700`}
-                >
-                    Return to Login
-                </Link>
+                <Link to={'/auth/login'}>Back to sign in</Link>
             </div>
         </LoginFormContainer>
     );

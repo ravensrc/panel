@@ -1,26 +1,26 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Api\Client\Servers;
+namespace ravensrc\Http\Controllers\Api\Client\Servers;
 
 use Carbon\Carbon;
+use ravensrc\Models\Server;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Pterodactyl\Models\Server;
-use Pterodactyl\Models\Schedule;
+use ravensrc\Models\Schedule;
+use ravensrc\Facades\Activity;
+use ravensrc\Helpers\Utilities;
 use Illuminate\Http\JsonResponse;
-use Pterodactyl\Facades\Activity;
-use Pterodactyl\Helpers\Utilities;
-use Pterodactyl\Exceptions\DisplayException;
-use Pterodactyl\Repositories\Eloquent\ScheduleRepository;
-use Pterodactyl\Services\Schedules\ProcessScheduleService;
-use Pterodactyl\Transformers\Api\Client\ScheduleTransformer;
-use Pterodactyl\Http\Controllers\Api\Client\ClientApiController;
+use ravensrc\Exceptions\DisplayException;
+use ravensrc\Repositories\Eloquent\ScheduleRepository;
+use ravensrc\Services\Schedules\ProcessScheduleService;
+use ravensrc\Transformers\Api\Client\ScheduleTransformer;
+use ravensrc\Http\Controllers\Api\Client\ClientApiController;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Pterodactyl\Http\Requests\Api\Client\Servers\Schedules\ViewScheduleRequest;
-use Pterodactyl\Http\Requests\Api\Client\Servers\Schedules\StoreScheduleRequest;
-use Pterodactyl\Http\Requests\Api\Client\Servers\Schedules\DeleteScheduleRequest;
-use Pterodactyl\Http\Requests\Api\Client\Servers\Schedules\UpdateScheduleRequest;
-use Pterodactyl\Http\Requests\Api\Client\Servers\Schedules\TriggerScheduleRequest;
+use ravensrc\Http\Requests\Api\Client\Servers\Schedules\ViewScheduleRequest;
+use ravensrc\Http\Requests\Api\Client\Servers\Schedules\StoreScheduleRequest;
+use ravensrc\Http\Requests\Api\Client\Servers\Schedules\DeleteScheduleRequest;
+use ravensrc\Http\Requests\Api\Client\Servers\Schedules\UpdateScheduleRequest;
+use ravensrc\Http\Requests\Api\Client\Servers\Schedules\TriggerScheduleRequest;
 
 class ScheduleController extends ClientApiController
 {
@@ -48,7 +48,7 @@ class ScheduleController extends ClientApiController
      * Store a new schedule for a server.
      *
      * @throws DisplayException
-     * @throws \Pterodactyl\Exceptions\Model\DataValidationException
+     * @throws \ravensrc\Exceptions\Model\DataValidationException
      */
     public function store(StoreScheduleRequest $request, Server $server): array
     {
@@ -96,8 +96,8 @@ class ScheduleController extends ClientApiController
      * Updates a given schedule with the new data provided.
      *
      * @throws DisplayException
-     * @throws \Pterodactyl\Exceptions\Model\DataValidationException
-     * @throws \Pterodactyl\Exceptions\Repository\RecordNotFoundException
+     * @throws \ravensrc\Exceptions\Model\DataValidationException
+     * @throws \ravensrc\Exceptions\Repository\RecordNotFoundException
      */
     public function update(UpdateScheduleRequest $request, Server $server, Schedule $schedule): array
     {
@@ -118,7 +118,6 @@ class ScheduleController extends ClientApiController
         // Toggle the processing state of the scheduled task when it is enabled or disabled so that an
         // invalid state can be reset without manual database intervention.
         //
-        // @see https://github.com/pterodactyl/panel/issues/2425
         if ($schedule->is_active !== $active) {
             $data['is_processing'] = false;
         }
@@ -142,8 +141,6 @@ class ScheduleController extends ClientApiController
      * Tasks are not checked against their action permissions here. They cannot be created or
      * modified without that permission, and anyone reaching this endpoint can already run them
      * by re-pointing the cron expression.
-     *
-     * @see https://github.com/pterodactyl/panel/issues/5671
      *
      * @throws \Throwable
      */

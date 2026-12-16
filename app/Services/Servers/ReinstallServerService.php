@@ -1,11 +1,11 @@
 <?php
 
-namespace Pterodactyl\Services\Servers;
+namespace ravensrc\Services\Servers;
 
-use Pterodactyl\Models\Server;
+use ravensrc\Models\Server;
+use ravensrc\Exceptions\DisplayException;
 use Illuminate\Database\ConnectionInterface;
-use Pterodactyl\Exceptions\DisplayException;
-use Pterodactyl\Repositories\Wings\DaemonServerRepository;
+use ravensrc\Repositories\Wings\DaemonServerRepository;
 
 class ReinstallServerService
 {

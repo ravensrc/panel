@@ -1,11 +1,11 @@
 <?php
 
-namespace Pterodactyl\Providers;
+namespace ravensrc\Providers;
 
+use ravensrc\Models\ApiKey;
+use ravensrc\Models\Server;
 use Laravel\Sanctum\Sanctum;
-use Pterodactyl\Models\ApiKey;
-use Pterodactyl\Models\Server;
-use Pterodactyl\Policies\ServerPolicy;
+use ravensrc\Policies\ServerPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 
 class AuthServiceProvider extends ServiceProvider
@@ -19,6 +19,12 @@ class AuthServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Logout::class, function ($event) {
+            if ($event->guard === 'web') {
+                \ravensrc\Services\BrowserSessions::close(request());
+            }
+        });
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\CurrentDeviceLogout::class, fn () => \ravensrc\Services\BrowserSessions::close(request()));
         Sanctum::usePersonalAccessTokenModel(ApiKey::class);
     }
 }

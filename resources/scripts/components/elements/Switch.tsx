@@ -9,29 +9,32 @@ const ToggleContainer = styled.div`
     ${tw`relative select-none w-12 leading-normal`};
 
     & > input[type='checkbox'] {
-        ${tw`hidden`};
+        ${tw`sr-only`};
 
         &:checked + label {
-            ${tw`bg-primary-500 border-primary-700 shadow-none`};
+            ${tw`bg-neutral-100 border-neutral-100 shadow-none`};
         }
 
         &:checked + label:before {
-            right: 0.125rem;
+            background: var(--bg);
+            transform: translateX(1.5rem);
         }
     }
 
+    & > input:focus-visible + label {
+        outline: 2px solid var(--ink);
+        outline-offset: 3px;
+    }
     & > label {
-        ${tw`mb-0 block overflow-hidden cursor-pointer bg-neutral-400 border border-neutral-700 rounded-full h-6 shadow-inner`};
-        transition: all 75ms linear;
+        ${tw`mb-0 block overflow-hidden cursor-pointer bg-neutral-600 border border-neutral-500 rounded-full h-6 shadow-inner`};
+        transition: background-color var(--quick) var(--ease-ui), border-color var(--quick) var(--ease-ui);
 
         &::before {
-            ${tw`absolute block bg-white border h-5 w-5 rounded-full`};
+            ${tw`absolute block bg-neutral-100 h-5 w-5 rounded-full`};
             top: 0.125rem;
             right: calc(50% + 0.125rem);
-            //width: 1.25rem;
-            //height: 1.25rem;
             content: '';
-            transition: all 75ms ease-in;
+            transition: transform var(--move) var(--ease-ui);
         }
     }
 `;
@@ -55,6 +58,7 @@ const Switch = ({ name, label, description, defaultChecked, readOnly, onChange, 
                 {children || (
                     <Input
                         id={uuid}
+                        aria-label={label || name.replaceAll('_', ' ')}
                         name={name}
                         type={'checkbox'}
                         onChange={(e) => onChange && onChange(e)}

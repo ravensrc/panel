@@ -1,6 +1,5 @@
 import React from 'react';
 import { ServerContext } from '@/state/server';
-import TitledGreyBox from '@/components/elements/TitledGreyBox';
 import { Field as FormikField, Form, Formik, FormikHelpers, useFormikContext } from 'formik';
 import { Actions, useStoreActions } from 'easy-peasy';
 import renameServer from '@/api/server/renameServer';
@@ -24,7 +23,7 @@ const RenameServerBox = () => {
     const { isSubmitting } = useFormikContext<Values>();
 
     return (
-        <TitledGreyBox title={'Change Server Details'} css={tw`relative`}>
+        <div className='settings-editor relative'>
             <SpinnerOverlay visible={isSubmitting} />
             <Form css={tw`mb-0`}>
                 <Field id={'name'} name={'name'} label={'Server Name'} type={'text'} />
@@ -38,7 +37,7 @@ const RenameServerBox = () => {
                     <Button type={'submit'}>Save</Button>
                 </div>
             </Form>
-        </TitledGreyBox>
+        </div>
     );
 };
 

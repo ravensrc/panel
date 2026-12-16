@@ -1,3 +1,6 @@
+import ResourceIndex from '@/components/elements/ResourceIndex';
+import CommandEditor from './CommandEditor';
+import { usePermissions } from '@/plugins/usePermissions';
 import React, { useCallback, useEffect, useState } from 'react';
 import TitledGreyBox from '@/components/elements/TitledGreyBox';
 import tw from 'twin.macro';
@@ -17,6 +20,8 @@ import InputSpinner from '@/components/elements/InputSpinner';
 import useFlash from '@/plugins/useFlash';
 
 const StartupContainer = () => {
+    const [command, imageAllowed] = usePermissions(['startup.command', 'startup.docker-image']);
+    const [notice, notify] = useState('');
     const [loading, setLoading] = useState(false);
     const { clearFlashes, clearAndAddHttpError } = useFlash();
 
@@ -62,11 +67,15 @@ const StartupContainer = () => {
     const updateSelectedDockerImage = useCallback(
         (v: React.ChangeEvent<HTMLSelectElement>) => {
             setLoading(true);
+            notify('');
             clearFlashes('startup:image');
 
             const image = v.currentTarget.value;
             setSelectedDockerImage(uuid, image)
-                .then(() => setServerFromState((s) => ({ ...s, dockerImage: image })))
+                .then(() => {
+                    setServerFromState((s) => ({ ...s, dockerImage: image }));
+                    notify('Image saved. Restart to apply.');
+                })
                 .catch((error) => {
                     console.error(error);
                     clearAndAddHttpError({ key: 'startup:image', error });
@@ -87,7 +96,16 @@ const StartupContainer = () => {
             <div css={tw`md:flex`}>
                 <TitledGreyBox title={'Startup Command'} css={tw`flex-1`}>
                     <div css={tw`px-1 py-2`}>
-                        <p css={tw`font-mono bg-neutral-900 rounded py-2 px-4`}>{data.invocation}</p>
+                        {command && data.rawCommand !== undefined ? (
+                            <CommandEditor
+                                key={data.rawCommand}
+                                uuid={uuid}
+                                value={data.rawCommand}
+                                refresh={() => mutate()}
+                            />
+                        ) : (
+                            <code>{data.invocation}</code>
+                        )}
                     </div>
                 </TitledGreyBox>
                 <TitledGreyBox title={'Docker Image'} css={tw`flex-1 lg:flex-none lg:w-1/3 mt-8 md:mt-0 md:ml-10`}>
@@ -95,9 +113,10 @@ const StartupContainer = () => {
                         <>
                             <InputSpinner visible={loading}>
                                 <Select
-                                    disabled={Object.keys(data.dockerImages).length < 2}
+                                    aria-label='Docker image'
+                                    disabled={!imageAllowed || loading || Object.keys(data.dockerImages).length < 2}
                                     onChange={updateSelectedDockerImage}
-                                    defaultValue={variables.dockerImage}
+                                    value={variables.dockerImage}
                                 >
                                     {Object.keys(data.dockerImages).map((key) => (
                                         <option key={data.dockerImages[key]} value={data.dockerImages[key]}>
@@ -107,8 +126,10 @@ const StartupContainer = () => {
                                 </Select>
                             </InputSpinner>
                             <p css={tw`text-xs text-neutral-300 mt-2`}>
-                                This is an advanced feature allowing you to select a Docker image to use when running
-                                this server instance.
+                                {imageAllowed
+                                    ? 'Choose an approved image. Selection saves automatically.'
+                                    : 'Image changes require permission.'}
+                                <span role='status'>{notice}</span>
                             </p>
                         </>
                     ) : (
@@ -124,12 +145,14 @@ const StartupContainer = () => {
                     )}
                 </TitledGreyBox>
             </div>
-            <h3 css={tw`mt-8 mb-2 text-2xl`}>Variables</h3>
-            <div css={tw`grid gap-8 md:grid-cols-2`}>
-                {data.variables.map((variable) => (
-                    <VariableBox key={variable.envVariable} variable={variable} />
-                ))}
-            </div>
+            <ResourceIndex
+                items={data.variables}
+                label='variables'
+                describe={(v) => v.name + ' ' + v.envVariable}
+                detail={data.variables.filter((v) => v.isEditable).length + ' marked editable'}
+            >
+                {(variable) => <VariableBox key={variable.envVariable} variable={variable} />}
+            </ResourceIndex>
         </ServerContentBlock>
     );
 };

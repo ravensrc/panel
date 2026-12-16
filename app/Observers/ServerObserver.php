@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Observers;
+namespace ravensrc\Observers;
 
-use Pterodactyl\Events;
-use Pterodactyl\Models\Server;
+use ravensrc\Events;
+use ravensrc\Models\Server;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 
 class ServerObserver

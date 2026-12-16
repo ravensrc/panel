@@ -1,11 +1,11 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Api\Application\Nodes;
+namespace ravensrc\Http\Controllers\Api\Application\Nodes;
 
-use Pterodactyl\Models\Node;
+use ravensrc\Models\Node;
 use Illuminate\Http\JsonResponse;
-use Pterodactyl\Http\Controllers\Api\Application\ApplicationApiController;
-use Pterodactyl\Http\Requests\Api\Application\Nodes\GetNodeConfigurationRequest;
+use ravensrc\Http\Controllers\Api\Application\ApplicationApiController;
+use ravensrc\Http\Requests\Api\Application\Nodes\GetNodeConfigurationRequest;
 
 class NodeConfigurationController extends ApplicationApiController
 {

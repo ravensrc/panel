@@ -1,13 +1,13 @@
 <?php
 
-namespace Pterodactyl\Models\Traits;
+namespace ravensrc\Models\Traits;
 
 use Ramsey\Uuid\Uuid;
 use Illuminate\Support\Str;
 use Webmozart\Assert\Assert;
 use ParagonIE\ConstantTime\Base32;
 use Illuminate\Database\Eloquent\Builder;
-use Pterodactyl\Models\Attributes\Identifiable;
+use ravensrc\Models\Attributes\Identifiable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
@@ -31,9 +31,9 @@ trait HasRealtimeIdentifier
     protected function identifier(): Attribute
     {
         return Attribute::get(function () {
-            $bytes = Uuid::fromString($this->getRawOriginal(static::$identifierDataColumn))->getBytes();
+            $bytes = Uuid::fromString($this->getRawOriginal(self::$identifierDataColumn))->getBytes();
 
-            return sprintf('%s_%s', static::$identifierPrefix, Base32::encodeUnpadded($bytes));
+            return sprintf('%s_%s', self::$identifierPrefix, Base32::encodeUnpadded($bytes));
         });
     }
 
@@ -46,7 +46,7 @@ trait HasRealtimeIdentifier
         }
 
         $bytes = rescue(fn () => Base32::decode(Str::replaceFirst($prefix, '', $identifier)), report: false);
-        if (empty($bytes)) {
+        if (!is_string($bytes) || strlen($bytes) !== 16) {
             $builder->whereRaw('0 = 1');
 
             return;

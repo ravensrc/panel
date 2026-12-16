@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Repositories\Eloquent;
+namespace ravensrc\Repositories\Eloquent;
 
-use Pterodactyl\Models\RecoveryToken;
+use ravensrc\Models\RecoveryToken;
 
 class RecoveryTokenRepository extends EloquentRepository
 {

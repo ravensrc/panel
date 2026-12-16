@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Exceptions\Repository;
+namespace ravensrc\Exceptions\Repository;
 
-use Pterodactyl\Exceptions\PterodactylException;
+use ravensrc\Exceptions\ravensrcException;
 
-class RepositoryException extends PterodactylException
+class RepositoryException extends ravensrcException
 {
 }

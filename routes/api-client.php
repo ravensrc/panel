@@ -1,13 +1,13 @@
 <?php
 
-use Pterodactyl\Enum\ResourceLimit;
+use ravensrc\Enum\ResourceLimit;
 use Illuminate\Support\Facades\Route;
-use Pterodactyl\Http\Controllers\Api\Client;
-use Pterodactyl\Http\Middleware\Activity\ServerSubject;
-use Pterodactyl\Http\Middleware\Activity\AccountSubject;
-use Pterodactyl\Http\Middleware\RequireTwoFactorAuthentication;
-use Pterodactyl\Http\Middleware\Api\Client\Server\ResourceBelongsToServer;
-use Pterodactyl\Http\Middleware\Api\Client\Server\AuthenticateServerAccess;
+use ravensrc\Http\Controllers\Api\Client;
+use ravensrc\Http\Middleware\Activity\ServerSubject;
+use ravensrc\Http\Middleware\Activity\AccountSubject;
+use ravensrc\Http\Middleware\RequireTwoFactorAuthentication;
+use ravensrc\Http\Middleware\Api\Client\Server\ResourceBelongsToServer;
+use ravensrc\Http\Middleware\Api\Client\Server\AuthenticateServerAccess;
 
 /*
 |--------------------------------------------------------------------------
@@ -142,6 +142,7 @@ Route::group([
 
     Route::group(['prefix' => '/startup'], function () {
         Route::get('/', [Client\Servers\StartupController::class, 'index']);
+        Route::put('/command', [Client\Servers\StartupController::class, 'command']);
         Route::put('/variable', [Client\Servers\StartupController::class, 'update']);
     });
 

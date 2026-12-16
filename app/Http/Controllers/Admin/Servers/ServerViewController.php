@@ -1,20 +1,19 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Admin\Servers;
+namespace ravensrc\Http\Controllers\Admin\Servers;
 
+use ravensrc\Models\Egg;
 use Illuminate\View\View;
+use ravensrc\Models\Server;
 use Illuminate\Http\Request;
-use Pterodactyl\Models\Nest;
-use Pterodactyl\Models\Server;
-use Pterodactyl\Exceptions\DisplayException;
-use Pterodactyl\Http\Controllers\Controller;
-use Pterodactyl\Services\Servers\EnvironmentService;
-use Pterodactyl\Repositories\Eloquent\NestRepository;
-use Pterodactyl\Repositories\Eloquent\NodeRepository;
-use Pterodactyl\Repositories\Eloquent\MountRepository;
-use Pterodactyl\Traits\Controllers\JavascriptInjection;
-use Pterodactyl\Repositories\Eloquent\LocationRepository;
-use Pterodactyl\Repositories\Eloquent\DatabaseHostRepository;
+use ravensrc\Exceptions\DisplayException;
+use ravensrc\Http\Controllers\Controller;
+use ravensrc\Services\Servers\EnvironmentService;
+use ravensrc\Repositories\Eloquent\NodeRepository;
+use ravensrc\Repositories\Eloquent\MountRepository;
+use ravensrc\Traits\Controllers\JavascriptInjection;
+use ravensrc\Repositories\Eloquent\LocationRepository;
+use ravensrc\Repositories\Eloquent\DatabaseHostRepository;
 
 class ServerViewController extends Controller
 {
@@ -27,7 +26,6 @@ class ServerViewController extends Controller
         private DatabaseHostRepository $databaseHostRepository,
         private LocationRepository $locationRepository,
         private MountRepository $mountRepository,
-        private NestRepository $nestRepository,
         private NodeRepository $nodeRepository,
         private EnvironmentService $environmentService,
     ) {
@@ -66,24 +64,20 @@ class ServerViewController extends Controller
     /**
      * Returns the server startup management page.
      *
-     * @throws \Pterodactyl\Exceptions\Repository\RecordNotFoundException
+     * @throws \ravensrc\Exceptions\Repository\RecordNotFoundException
      */
     public function startup(Request $request, Server $server): View
     {
-        $nests = $this->nestRepository->getWithEggs();
+        $eggs = Egg::with('variables')->orderBy('name')->get()->keyBy('id');
         $variables = $this->environmentService->handle($server);
 
         $this->plainInject([
             'server' => $server,
             'server_variables' => $variables,
-            'nests' => $nests->map(function (Nest $item) {
-                return array_merge($item->toArray(), [
-                    'eggs' => $item->eggs->keyBy('id')->toArray(),
-                ]);
-            })->keyBy('id'),
+            'eggs' => $eggs,
         ]);
 
-        return view('admin.servers.view.startup', compact('server', 'nests'));
+        return view('admin.servers.view.startup', compact('server', 'eggs'));
     }
 
     /**

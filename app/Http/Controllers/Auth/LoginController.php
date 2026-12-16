@@ -1,13 +1,10 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Auth;
+namespace ravensrc\Http\Controllers\Auth;
 
-use Carbon\CarbonImmutable;
-use Illuminate\Support\Str;
+use ravensrc\Models\User;
 use Illuminate\Http\Request;
-use Pterodactyl\Models\User;
 use Illuminate\Http\JsonResponse;
-use Pterodactyl\Facades\Activity;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
@@ -26,7 +23,7 @@ class LoginController extends AbstractLoginController
     /**
      * Handle a login request to the application.
      *
-     * @throws \Pterodactyl\Exceptions\DisplayException
+     * @throws \ravensrc\Exceptions\DisplayException
      * @throws \Illuminate\Validation\ValidationException
      */
     public function login(Request $request): JsonResponse
@@ -53,23 +50,20 @@ class LoginController extends AbstractLoginController
             $this->sendFailedLoginResponse($request, $user);
         }
 
-        if (!$user->use_totp) {
-            return $this->sendLoginResponse($user, $request);
+        return $this->completeAuthentication($request, $user);
+    }
+
+    public function logout(Request $request)
+    {
+        $guard = $this->guard();
+        if ($guard instanceof \Illuminate\Auth\SessionGuard) {
+            $guard->logoutCurrentDevice();
+        } else {
+            $guard->logout();
         }
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-        Activity::event('auth:checkpoint')->withRequestMetadata()->subject($user)->log();
-
-        $request->session()->put('auth_confirmation_token', [
-            'user_id' => $user->id,
-            'token_value' => $token = Str::random(64),
-            'expires_at' => CarbonImmutable::now()->addMinutes(5),
-        ]);
-
-        return new JsonResponse([
-            'data' => [
-                'complete' => false,
-                'confirmation_token' => $token,
-            ],
-        ]);
+        return $request->expectsJson() ? response()->noContent() : redirect('/auth/login');
     }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Pterodactyl\Helpers;
+namespace ravensrc\Helpers;
 
 use Carbon\Carbon;
 use Cron\CronExpression;

@@ -1,39 +1,39 @@
 <?php
 
-namespace Pterodactyl\Http;
+namespace ravensrc\Http;
 
 use Illuminate\Auth\Middleware\Authorize;
+use ravensrc\Http\Middleware\TrimStrings;
 use Illuminate\Http\Middleware\HandleCors;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Http\Middleware\TrustProxies;
-use Pterodactyl\Http\Middleware\TrimStrings;
+use ravensrc\Http\Middleware\EncryptCookies;
+use ravensrc\Http\Middleware\Api\IsValidJson;
+use ravensrc\Http\Middleware\VerifyCsrfToken;
+use ravensrc\Http\Middleware\VerifyReCaptcha;
 use Illuminate\Session\Middleware\StartSession;
-use Pterodactyl\Http\Middleware\EncryptCookies;
-use Pterodactyl\Http\Middleware\Api\IsValidJson;
-use Pterodactyl\Http\Middleware\VerifyCsrfToken;
-use Pterodactyl\Http\Middleware\VerifyReCaptcha;
+use ravensrc\Http\Middleware\LanguageMiddleware;
+use ravensrc\Http\Middleware\SetSecurityHeaders;
+use ravensrc\Http\Middleware\Activity\TrackAPIKey;
 use Illuminate\Routing\Middleware\ThrottleRequests;
-use Pterodactyl\Http\Middleware\LanguageMiddleware;
-use Pterodactyl\Http\Middleware\SetSecurityHeaders;
+use ravensrc\Http\Middleware\MaintenanceMiddleware;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
+use ravensrc\Http\Middleware\EnsureStatefulRequests;
 use Illuminate\Routing\Middleware\SubstituteBindings;
-use Pterodactyl\Http\Middleware\Activity\TrackAPIKey;
+use ravensrc\Http\Middleware\RedirectIfAuthenticated;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
-use Pterodactyl\Http\Middleware\MaintenanceMiddleware;
-use Pterodactyl\Http\Middleware\EnsureStatefulRequests;
-use Pterodactyl\Http\Middleware\RedirectIfAuthenticated;
+use ravensrc\Http\Middleware\Api\AuthenticateIPAccess;
 use Illuminate\Auth\Middleware\AuthenticateWithBasicAuth;
-use Pterodactyl\Http\Middleware\Api\AuthenticateIPAccess;
 use Illuminate\Foundation\Http\Middleware\ValidatePostSize;
+use ravensrc\Http\Middleware\Api\Daemon\DaemonAuthenticate;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
-use Pterodactyl\Http\Middleware\Api\Daemon\DaemonAuthenticate;
-use Pterodactyl\Http\Middleware\Api\Client\RequireClientApiKey;
-use Pterodactyl\Http\Middleware\RequireTwoFactorAuthentication;
+use ravensrc\Http\Middleware\Api\Client\RequireClientApiKey;
+use ravensrc\Http\Middleware\RequireTwoFactorAuthentication;
+use ravensrc\Http\Middleware\Api\Client\SubstituteClientBindings;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
-use Pterodactyl\Http\Middleware\Api\Client\SubstituteClientBindings;
+use ravensrc\Http\Middleware\Api\Application\AuthenticateApplicationUser;
 use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
-use Pterodactyl\Http\Middleware\Api\Application\AuthenticateApplicationUser;
 
 class Kernel extends HttpKernel
 {
@@ -62,6 +62,7 @@ class Kernel extends HttpKernel
             EncryptCookies::class,
             AddQueuedCookiesToResponse::class,
             StartSession::class,
+            Middleware\VerifyBrowserSession::class,
             ShareErrorsFromSession::class,
             VerifyCsrfToken::class,
             SubstituteBindings::class,
@@ -69,6 +70,7 @@ class Kernel extends HttpKernel
         ],
         'api' => [
             EnsureStatefulRequests::class,
+            Middleware\VerifyBrowserSession::class,
             'auth:sanctum',
             IsValidJson::class,
             TrackAPIKey::class,

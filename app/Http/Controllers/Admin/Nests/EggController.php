@@ -1,19 +1,20 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Admin\Nests;
+namespace ravensrc\Http\Controllers\Admin\Nests;
 
+use ravensrc\Models\Egg;
 use Illuminate\View\View;
-use Pterodactyl\Models\Egg;
+use Illuminate\Support\Facades\DB;
+use ravensrc\Services\Eggs\EggMedia;
 use Illuminate\Http\RedirectResponse;
 use Prologue\Alerts\AlertsMessageBag;
+use ravensrc\Http\Controllers\Controller;
 use Illuminate\View\Factory as ViewFactory;
-use Pterodactyl\Http\Controllers\Controller;
-use Pterodactyl\Services\Eggs\EggUpdateService;
-use Pterodactyl\Services\Eggs\EggCreationService;
-use Pterodactyl\Services\Eggs\EggDeletionService;
-use Pterodactyl\Http\Requests\Admin\Egg\EggFormRequest;
-use Pterodactyl\Contracts\Repository\EggRepositoryInterface;
-use Pterodactyl\Contracts\Repository\NestRepositoryInterface;
+use ravensrc\Services\Eggs\EggUpdateService;
+use ravensrc\Services\Eggs\EggCreationService;
+use ravensrc\Services\Eggs\EggDeletionService;
+use ravensrc\Http\Requests\Admin\Egg\EggFormRequest;
+use ravensrc\Contracts\Repository\EggRepositoryInterface;
 
 class EggController extends Controller
 {
@@ -26,7 +27,6 @@ class EggController extends Controller
         protected EggDeletionService $deletionService,
         protected EggRepositoryInterface $repository,
         protected EggUpdateService $updateService,
-        protected NestRepositoryInterface $nestRepository,
         protected ViewFactory $view,
     ) {
     }
@@ -34,28 +34,31 @@ class EggController extends Controller
     /**
      * Handle a request to display the Egg creation page.
      *
-     * @throws \Pterodactyl\Exceptions\Repository\RecordNotFoundException
+     * @throws \ravensrc\Exceptions\Repository\RecordNotFoundException
      */
     public function create(): View
     {
-        $nests = $this->nestRepository->getWithEggs();
-        \JavaScript::put(['nests' => $nests->keyBy('id')]);
 
-        return view('admin.eggs.new', ['nests' => $nests]);
+        return view('admin.eggs.new', ['eggs' => Egg::orderBy('name')->get()]);
     }
 
     /**
      * Handle request to store a new Egg.
      *
-     * @throws \Pterodactyl\Exceptions\Model\DataValidationException
-     * @throws \Pterodactyl\Exceptions\Service\Egg\NoParentConfigurationFoundException
+     * @throws \ravensrc\Exceptions\Model\DataValidationException
+     * @throws \ravensrc\Exceptions\Service\Egg\NoParentConfigurationFoundException
      */
     public function store(EggFormRequest $request): RedirectResponse
     {
         $data = $request->validated();
         $data['docker_images'] = $this->normalizeDockerImages($data['docker_images'] ?? null);
 
-        $egg = $this->creationService->handle($data);
+        $egg = DB::transaction(function () use ($data, $request) {
+            $egg = $this->creationService->handle($data);
+            app(EggMedia::class)->apply($request, $egg);
+
+            return $egg;
+        });
         $this->alert->success(trans('admin/nests.eggs.notices.egg_created'))->flash();
 
         return redirect()->route('admin.nests.egg.view', $egg->id);
@@ -67,6 +70,7 @@ class EggController extends Controller
     public function view(Egg $egg): View
     {
         return view('admin.eggs.view', [
+            'eggs' => Egg::where('id', '!=', $egg->id)->orderBy('name')->get(),
             'egg' => $egg,
             'images' => array_map(
                 fn ($key, $value) => $key === $value ? $value : "$key|$value",
@@ -79,16 +83,20 @@ class EggController extends Controller
     /**
      * Handle request to update an Egg.
      *
-     * @throws \Pterodactyl\Exceptions\Model\DataValidationException
-     * @throws \Pterodactyl\Exceptions\Repository\RecordNotFoundException
-     * @throws \Pterodactyl\Exceptions\Service\Egg\NoParentConfigurationFoundException
+     * @throws \ravensrc\Exceptions\Model\DataValidationException
+     * @throws \ravensrc\Exceptions\Repository\RecordNotFoundException
+     * @throws \ravensrc\Exceptions\Service\Egg\NoParentConfigurationFoundException
      */
     public function update(EggFormRequest $request, Egg $egg): RedirectResponse
     {
         $data = $request->validated();
         $data['docker_images'] = $this->normalizeDockerImages($data['docker_images'] ?? null);
 
-        $this->updateService->handle($egg, $data);
+        DB::transaction(function () use ($egg, $data, $request) {
+            $egg = Egg::lockForUpdate()->findOrFail($egg->id);
+            $this->updateService->handle($egg, $data);
+            app(EggMedia::class)->apply($request, $egg);
+        });
         $this->alert->success(trans('admin/nests.eggs.notices.updated'))->flash();
 
         return redirect()->route('admin.nests.egg.view', $egg->id);
@@ -97,15 +105,16 @@ class EggController extends Controller
     /**
      * Handle request to destroy an egg.
      *
-     * @throws \Pterodactyl\Exceptions\Service\Egg\HasChildrenException
-     * @throws \Pterodactyl\Exceptions\Service\HasActiveServersException
+     * @throws \ravensrc\Exceptions\Service\Egg\HasChildrenException
+     * @throws \ravensrc\Exceptions\Service\HasActiveServersException
      */
     public function destroy(Egg $egg): RedirectResponse
     {
         $this->deletionService->handle($egg->id);
+        app(EggMedia::class)->discard([$egg->logo_file, $egg->cover_file]);
         $this->alert->success(trans('admin/nests.eggs.notices.deleted'))->flash();
 
-        return redirect()->route('admin.nests.view', $egg->nest_id);
+        return redirect()->route('admin.eggs');
     }
 
     /**

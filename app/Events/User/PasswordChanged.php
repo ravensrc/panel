@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Events\User;
+namespace ravensrc\Events\User;
 
-use Pterodactyl\Models\User;
+use ravensrc\Models\User;
 use Illuminate\Foundation\Events\Dispatchable;
 
 final class PasswordChanged

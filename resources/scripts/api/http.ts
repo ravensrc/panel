@@ -11,8 +11,9 @@ const http: AxiosInstance = axios.create({
     },
 });
 
+const foreground = (url?: string) => !!url && !/\/(resources|inbox|devices|websocket)(\?|$)/.test(url);
 http.interceptors.request.use((req) => {
-    if (!req.url?.endsWith('/resources')) {
+    if (foreground(req.url)) {
         store.getActions().progress.startContinuous();
     }
 
@@ -21,15 +22,22 @@ http.interceptors.request.use((req) => {
 
 http.interceptors.response.use(
     (resp) => {
-        if (!resp.request?.url?.endsWith('/resources')) {
+        if (foreground(resp.config.url)) {
             store.getActions().progress.setComplete();
         }
 
         return resp;
     },
     (error) => {
-        store.getActions().progress.setComplete();
+        if (foreground(error.config?.url)) store.getActions().progress.setComplete();
 
+        if (
+            error.response?.status === 401 &&
+            !window.location.pathname.startsWith('/auth/') &&
+            /^\/(profile|api\/client)(\/|$)/.test(error.config?.url || '')
+        ) {
+            window.location.replace('/auth/login');
+        }
         throw error;
     }
 );

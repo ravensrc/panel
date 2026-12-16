@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Observers;
+namespace ravensrc\Observers;
 
-use Pterodactyl\Events;
-use Pterodactyl\Models\User;
+use ravensrc\Events;
+use ravensrc\Models\User;
 
 class UserObserver
 {

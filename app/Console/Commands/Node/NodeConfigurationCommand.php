@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Console\Commands\Node;
+namespace ravensrc\Console\Commands\Node;
 
-use Pterodactyl\Models\Node;
+use ravensrc\Models\Node;
 use Illuminate\Console\Command;
 
 class NodeConfigurationCommand extends Command

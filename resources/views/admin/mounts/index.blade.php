@@ -1,144 +1,80 @@
-
 @extends('layouts.admin')
-
-@section('title')
-    Mounts
-@endsection
-
+@section('title','Mounts')
 @section('content-header')
-    <h1>Mounts<small>Configure and manage additional mount points for servers.</small></h1>
-    <ol class="breadcrumb">
-        <li><a href="{{ route('admin.index') }}">Admin</a></li>
-        <li class="active">Mounts</li>
-    </ol>
+<h1>Mounts <small>{{ count($mounts) }}</small></h1>
 @endsection
-
 @section('content')
-    <div class="row">
-        <div class="col-xs-12">
-            <div class="box box-primary">
-                <div class="box-header with-border">
-                    <h3 class="box-title">Mount List</h3>
-
-                    <div class="box-tools">
-                        <button class="btn btn-sm btn-primary" data-toggle="modal" data-target="#newMountModal">Create New</button>
-                    </div>
-                </div>
-
-                <div class="box-body table-responsive no-padding">
-                    <table class="table table-hover">
-                        <tbody>
-                            <tr>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Source</th>
-                                <th>Target</th>
-                                <th class="text-center">Eggs</th>
-                                <th class="text-center">Nodes</th>
-                                <th class="text-center">Servers</th>
-                            </tr>
-
-                            @foreach ($mounts as $mount)
-                                <tr>
-                                    <td><code>{{ $mount->id }}</code></td>
-                                    <td><a href="{{ route('admin.mounts.view', $mount->id) }}">{{ $mount->name }}</a></td>
-                                    <td><code>{{ $mount->source }}</code></td>
-                                    <td><code>{{ $mount->target }}</code></td>
-                                    <td class="text-center">{{ $mount->eggs_count }}</td>
-                                    <td class="text-center">{{ $mount->nodes_count }}</td>
-                                    <td class="text-center">{{ $mount->servers_count }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal fade" id="newMountModal" tabindex="-1" role="dialog">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <form action="{{ route('admin.mounts') }}" method="POST">
-                    <div class="modal-header">
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true" style="color: #FFFFFF">&times;</span>
-                        </button>
-
-                        <h4 class="modal-title">Create Mount</h4>
-                    </div>
-
-                    <div class="modal-body">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <label for="pName" class="form-label">Name</label>
-                                <input type="text" id="pName" name="name" class="form-control" />
-                                <p class="text-muted small">Unique name used to separate this mount from another.</p>
+<section class="register">
+<div class="controls">
+<div class="tools"><input class="control" type="search" data-find aria-label="Filter Mounts" placeholder="Filter Mounts"><output></output></div>
+<button class="action primary" data-open data-target="#newMountModal">Add mount</button>
+</div>
+<div class="scroll"><table class="records"><thead><tr><th>Volume</th><th>Source</th><th>Destination</th><th>Attached resources</th></tr></thead><tbody>
+@forelse($mounts as $mount)
+<tr>
+<td><a href="/admin/mounts/view/{{ $mount->id }}">{{ $mount->name }}</a><small>Mount #{{ $mount->id }}</small></td>
+<td><code>{{ $mount->source }}</code></td>
+<td><code>{{ $mount->target }}</code></td>
+<td>{{ $mount->eggs_count }} eggs<small>{{ $mount->nodes_count }} nodes &middot; {{ $mount->servers_count }} servers</small></td>
+</tr>
+@empty
+<tr class="blank"><td colspan="4"><i class="ui-icon i-search"></i>
+<p class="caption">No mounts to display.</p>
+</td></tr>
+@endforelse
+</tbody></table></div>
+</section>
+<dialog class="drawer" id="newMountModal">
+        <form action="{{ route('admin.mounts') }}" method="POST">
+            <header>
+                <button type="button" class="close" data-close aria-label="Close">
+                    <i class="ui-icon i-x" aria-hidden="true"></i>
+                </button>
+                <h4 class="modal-title">Create Mount</h4>
+            </header>
+            <div class="fields">
+                        <label for="pName" class="form-label">Name</label>
+                        <input type="text" id="pName" name="name" class="control" />
+                        <p class="text-muted small">Unique name used to separate this mount from another.</p>
+                        <label for="pDescription" class="form-label">Description</label>
+                        <textarea id="pDescription" name="description" class="control" rows="4"></textarea>
+                        <p class="text-muted small">A longer description for this mount, must be less than 191 characters.</p>
+                        <label for="pSource" class="form-label">Source</label>
+                        <input type="text" id="pSource" name="source" class="control" />
+                        <p class="text-muted small">File path on the host system to mount to a container.</p>
+                        <label for="pTarget" class="form-label">Target</label>
+                        <input type="text" id="pTarget" name="target" class="control" />
+                        <p class="text-muted small">Where the mount will be accessible inside a container.</p>
+                        <label class="form-label">Read Only</label>
+                        <div>
+                            <div class="radio radio-success radio-inline">
+                                <input type="radio" id="pReadOnlyFalse" name="read_only" value="0" checked>
+                                <label for="pReadOnlyFalse">False</label>
                             </div>
-
-                            <div class="col-md-12">
-                                <label for="pDescription" class="form-label">Description</label>
-                                <textarea id="pDescription" name="description" class="form-control" rows="4"></textarea>
-                                <p class="text-muted small">A longer description for this mount, must be less than 191 characters.</p>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="pSource" class="form-label">Source</label>
-                                <input type="text" id="pSource" name="source" class="form-control" />
-                                <p class="text-muted small">File path on the host system to mount to a container.</p>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="pTarget" class="form-label">Target</label>
-                                <input type="text" id="pTarget" name="target" class="form-control" />
-                                <p class="text-muted small">Where the mount will be accessible inside a container.</p>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label class="form-label">Read Only</label>
-
-                                <div>
-                                    <div class="radio radio-success radio-inline">
-                                        <input type="radio" id="pReadOnlyFalse" name="read_only" value="0" checked>
-                                        <label for="pReadOnlyFalse">False</label>
-                                    </div>
-
-                                    <div class="radio radio-warning radio-inline">
-                                        <input type="radio" id="pReadOnly" name="read_only" value="1">
-                                        <label for="pReadOnly">True</label>
-                                    </div>
-                                </div>
-
-                                <p class="text-muted small">Is the mount read only inside the container?</p>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label class="form-label">User Mountable</label>
-
-                                <div>
-                                    <div class="radio radio-success radio-inline">
-                                        <input type="radio" id="pUserMountableFalse" name="user_mountable" value="0" checked>
-                                        <label for="pUserMountableFalse">False</label>
-                                    </div>
-
-                                    <div class="radio radio-warning radio-inline">
-                                        <input type="radio" id="pUserMountable" name="user_mountable" value="1">
-                                        <label for="pUserMountable">True</label>
-                                    </div>
-                                </div>
-
-                                <p class="text-muted small">Should users be able to mount this themselves?</p>
+                            <div class="radio radio-warning radio-inline">
+                                <input type="radio" id="pReadOnly" name="read_only" value="1">
+                                <label for="pReadOnly">True</label>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="modal-footer">
-                        {!! csrf_field() !!}
-                        <button type="button" class="btn btn-default btn-sm pull-left" data-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-success btn-sm">Create</button>
-                    </div>
-                </form>
+                        <p class="text-muted small">Is the mount read only inside the container?</p>
+                        <label class="form-label">User Mountable</label>
+                        <div>
+                            <div class="radio radio-success radio-inline">
+                                <input type="radio" id="pUserMountableFalse" name="user_mountable" value="0" checked>
+                                <label for="pUserMountableFalse">False</label>
+                            </div>
+                            <div class="radio radio-warning radio-inline">
+                                <input type="radio" id="pUserMountable" name="user_mountable" value="1">
+                                <label for="pUserMountable">True</label>
+                            </div>
+                        </div>
+                        <p class="text-muted small">Should users be able to mount this themselves?</p>
             </div>
-        </div>
-    </div>
+            <footer class="actions">
+                {!! csrf_field() !!}
+                <button type="button" class="action secondary" data-close>Cancel</button>
+                <button type="submit" class="action primary">Create</button>
+            </footer>
+        </form>
+    </dialog>
 @endsection

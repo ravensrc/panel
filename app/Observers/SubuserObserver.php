@@ -1,11 +1,11 @@
 <?php
 
-namespace Pterodactyl\Observers;
+namespace ravensrc\Observers;
 
-use Pterodactyl\Events;
-use Pterodactyl\Models\Subuser;
-use Pterodactyl\Notifications\AddedToServer;
-use Pterodactyl\Notifications\RemovedFromServer;
+use ravensrc\Events;
+use ravensrc\Models\Subuser;
+use ravensrc\Notifications\AddedToServer;
+use ravensrc\Notifications\RemovedFromServer;
 
 class SubuserObserver
 {

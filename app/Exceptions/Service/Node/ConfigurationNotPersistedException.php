@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Exceptions\Service\Node;
+namespace ravensrc\Exceptions\Service\Node;
 
-use Pterodactyl\Exceptions\DisplayException;
+use ravensrc\Exceptions\DisplayException;
 
 class ConfigurationNotPersistedException extends DisplayException
 {

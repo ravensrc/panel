@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Exceptions\Service\Deployment;
+namespace ravensrc\Exceptions\Service\Deployment;
 
-use Pterodactyl\Exceptions\DisplayException;
+use ravensrc\Exceptions\DisplayException;
 
 class NoViableAllocationException extends DisplayException
 {

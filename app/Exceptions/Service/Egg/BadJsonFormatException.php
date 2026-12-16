@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Exceptions\Service\Egg;
+namespace ravensrc\Exceptions\Service\Egg;
 
-use Pterodactyl\Exceptions\DisplayException;
+use ravensrc\Exceptions\DisplayException;
 
 class BadJsonFormatException extends DisplayException
 {

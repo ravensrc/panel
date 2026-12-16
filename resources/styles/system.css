@@ -1,0 +1,64 @@
+:root {
+    --unit: 4px;
+    --t-fast: 140ms;
+    --radius: 7px;
+    --control: 36px;
+    --panel-gap: 18px;
+    --tint: color-mix(in srgb, var(--ink) 4%, var(--bg));
+    --outline: 1px solid var(--line);
+}
+:where(button, input, select, textarea, a, summary):focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+}
+:where(button, a, summary) {
+    transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+}
+[hidden] {
+    display: none !important;
+}
+:where(.toolstrip, .pair, .record-tools, .section-map, .health-summary, .egg-preview) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+:where(.caption, .ledger small, .ledger time, .toolstrip, .pair) {
+    font-size: 12px;
+    color: var(--muted);
+}
+:where(.ledger, .ops-layout, .server-workspace, .machine, .pair, .kit, .rack) {
+    font-variant-numeric: tabular-nums;
+}
+.egg-mark {
+    object-fit: contain;
+    background: #fafafa;
+    border-radius: var(--radius);
+    width: 58px;
+    height: 46px;
+    padding: 5px;
+    vertical-align: middle;
+    flex: none;
+}
+:where(.pair) {
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: var(--outline);
+}
+:where(.pair b) {
+    color: var(--ink);
+    font-weight: 550;
+}
+:where(.toolstrip) {
+    gap: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *:before,
+    *:after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

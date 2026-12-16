@@ -1,6 +1,6 @@
 <?php
 
-namespace Pterodactyl\Models;
+namespace ravensrc\Models;
 
 use Illuminate\Support\Collection;
 
@@ -56,6 +56,7 @@ class Permission extends Model
     public const ACTION_FILE_ARCHIVE = 'file.archive';
     public const ACTION_FILE_SFTP = 'file.sftp';
 
+    public const ACTION_STARTUP_COMMAND = 'startup.command';
     public const ACTION_STARTUP_READ = 'startup.read';
     public const ACTION_STARTUP_UPDATE = 'startup.update';
     public const ACTION_STARTUP_DOCKER_IMAGE = 'startup.docker-image';
@@ -96,7 +97,7 @@ class Permission extends Model
      * All the permissions available on the system. You should use self::permissions()
      * to retrieve them, and not directly access this array as it is subject to change.
      *
-     * @see \Pterodactyl\Models\Permission::permissions()
+     * @see Permission::permissions()
      */
     protected static array $permissions = [
         'websocket' => [
@@ -165,6 +166,7 @@ class Permission extends Model
         'startup' => [
             'description' => 'Permissions that control a user\'s ability to view this server\'s startup parameters.',
             'keys' => [
+                'command' => 'Edit the complete command inside the server container. Grant only to trusted users.',
                 'read' => 'Allows a user to view the startup variables for a server.',
                 'update' => 'Allows a user to modify the startup variables for the server.',
                 'docker-image' => 'Allows a user to modify the Docker image used when running the server.',

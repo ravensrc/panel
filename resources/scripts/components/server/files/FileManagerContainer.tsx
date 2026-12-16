@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { httpErrorToHuman } from '@/api/http';
-import { CSSTransition } from 'react-transition-group';
+import Fade from '@/components/elements/Fade';
 import Spinner from '@/components/elements/Spinner';
 import FileObjectRow from '@/components/server/files/FileObjectRow';
 import FileManagerBreadcrumbs from '@/components/server/files/FileManagerBreadcrumbs';
@@ -31,6 +31,9 @@ const sortFiles = (files: FileObject[]): FileObject[] => {
 };
 
 export default () => {
+    const [order, setOrder] = React.useState('name');
+    const [query, setQuery] = React.useState('');
+    const [page, setPage] = React.useState(0);
     const id = ServerContext.useStoreState((state) => state.server.data!.id);
     const { hash } = useLocation();
     const { data: files, error, mutate } = useFileManagerSwr();
@@ -44,6 +47,8 @@ export default () => {
     useEffect(() => {
         clearFlashes('files');
         setSelectedFiles([]);
+        setQuery('');
+        setPage(0);
         setDirectory(hashToPath(hash));
     }, [hash]);
 
@@ -51,8 +56,29 @@ export default () => {
         mutate();
     }, [directory]);
 
+    const matches = React.useMemo(
+        () => sortFiles((files || []).filter((f) => f.name.toLowerCase().includes(query.trim().toLowerCase()))),
+        [files, query]
+    );
+    const current = Math.min(page, Math.max(0, Math.ceil(matches.length / 100) - 1));
+    const sorted = React.useMemo(
+        () =>
+            order === 'name'
+                ? matches
+                : [...matches].sort(
+                      (a, b) =>
+                          Number(a.isFile) - Number(b.isFile) ||
+                          (order === 'size' ? b.size - a.size : b.modifiedAt.getTime() - a.modifiedAt.getTime())
+                  ),
+        [matches, order]
+    );
+    const visible = sorted.slice(current * 100, current * 100 + 100);
+    function changePage(next: number) {
+        setSelectedFiles([]);
+        setPage(next);
+    }
     const onSelectAllClick = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setSelectedFiles(e.currentTarget.checked ? files?.map((file) => file.name) || [] : []);
+        setSelectedFiles(e.currentTarget.checked ? visible.map((file) => file.name) : []);
     };
 
     if (error) {
@@ -61,14 +87,19 @@ export default () => {
 
     return (
         <ServerContentBlock title={'File Manager'} showFlashKey={'files'}>
+            <div className='directory-summary'>
+                <b>{files?.filter((f) => !f.isFile).length ?? '-'} folders</b> &middot;{' '}
+                {files?.filter((f) => f.isFile).length ?? '-'} files
+            </div>
             <ErrorBoundary>
                 <div className={'flex flex-wrap-reverse md:flex-nowrap mb-4'}>
                     <FileManagerBreadcrumbs
                         renderLeft={
                             <FileActionCheckbox
+                                aria-label='Select files on this page'
                                 type={'checkbox'}
                                 css={tw`mx-4`}
-                                checked={selectedFilesLength === (files?.length === 0 ? -1 : files?.length)}
+                                checked={!!visible.length && selectedFilesLength === visible.length}
                                 onChange={onSelectAllClick}
                             />
                         }
@@ -85,29 +116,67 @@ export default () => {
                     </Can>
                 </div>
             </ErrorBoundary>
+            <div className='resource-tools'>
+                <select
+                    aria-label='Sort files'
+                    value={order}
+                    onChange={(e) => {
+                        changePage(0);
+                        setOrder(e.target.value);
+                    }}
+                >
+                    <option value='name'>Name</option>
+                    <option value='size'>Largest first</option>
+                    <option value='date'>Recently updated</option>
+                </select>
+                <input
+                    type='search'
+                    placeholder='Filter this directory'
+                    aria-label='Filter this directory'
+                    value={query}
+                    onChange={(e) => {
+                        changePage(0);
+                        setQuery(e.target.value);
+                    }}
+                />
+                <span role='status'>
+                    {matches.length} items {selectedFilesLength > 0 && ' / ' + selectedFilesLength + ' selected'}
+                </span>
+                <button onClick={() => mutate()}>Refresh</button>
+                {matches.length > 100 && (
+                    <>
+                        <button disabled={!current} onClick={() => changePage(current - 1)}>
+                            Previous
+                        </button>
+                        <span>
+                            {current + 1} / {Math.ceil(matches.length / 100)}
+                        </span>
+                        <button
+                            disabled={(current + 1) * 100 >= matches.length}
+                            onClick={() => changePage(current + 1)}
+                        >
+                            Next
+                        </button>
+                    </>
+                )}
+            </div>
             {!files ? (
                 <Spinner size={'large'} centered />
             ) : (
                 <>
-                    {!files.length ? (
-                        <p css={tw`text-sm text-neutral-400 text-center`}>This directory seems to be empty.</p>
+                    {!matches.length ? (
+                        <p className='empty-state'>
+                            {files.length ? 'No matching files.' : 'This directory is empty.'}
+                        </p>
                     ) : (
-                        <CSSTransition classNames={'fade'} timeout={150} appear in>
+                        <Fade appear in>
                             <div>
-                                {files.length > 250 && (
-                                    <div css={tw`rounded bg-yellow-400 mb-px p-3`}>
-                                        <p css={tw`text-yellow-900 text-sm text-center`}>
-                                            This directory is too large to display in the browser, limiting the output
-                                            to the first 250 files.
-                                        </p>
-                                    </div>
-                                )}
-                                {sortFiles(files.slice(0, 250)).map((file) => (
+                                {visible.map((file) => (
                                     <FileObjectRow key={file.key} file={file} />
                                 ))}
                                 <MassActionsBar />
                             </div>
-                        </CSSTransition>
+                        </Fade>
                     )}
                 </>
             )}

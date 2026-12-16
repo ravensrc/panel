@@ -1,19 +1,19 @@
+import ActivityTools from '@/components/elements/activity/ActivityTools';
 import React, { useEffect, useState } from 'react';
 import { ActivityLogFilters, useActivityLogs } from '@/api/account/activity';
 import { useFlashKey } from '@/plugins/useFlash';
 import PageContentBlock from '@/components/elements/PageContentBlock';
 import FlashMessageRender from '@/components/FlashMessageRender';
-import { Link } from 'react-router-dom';
+import { useHistory } from 'react-router-dom';
 import PaginationFooter from '@/components/elements/table/PaginationFooter';
-import { DesktopComputerIcon, XCircleIcon } from '@heroicons/react/solid';
+import { MonitorIcon } from 'lucide-react';
 import Spinner from '@/components/elements/Spinner';
-import { styles as btnStyles } from '@/components/elements/button/index';
-import classNames from 'classnames';
 import ActivityLogEntry from '@/components/elements/activity/ActivityLogEntry';
 import Tooltip from '@/components/elements/tooltip/Tooltip';
 import useLocationHash from '@/plugins/useLocationHash';
 
 export default () => {
+    const history = useHistory();
     const { hash } = useLocationHash();
     const { clearAndAddHttpError } = useFlashKey('account');
     const [filters, setFilters] = useState<ActivityLogFilters>({ page: 1, sorts: { timestamp: -1 } });
@@ -23,7 +23,7 @@ export default () => {
     });
 
     useEffect(() => {
-        setFilters((value) => ({ ...value, filters: { ip: hash.ip, event: hash.event } }));
+        setFilters((value) => ({ ...value, page: 1, filters: { event: hash.event } }));
     }, [hash]);
 
     useEffect(() => {
@@ -31,29 +31,29 @@ export default () => {
     }, [error]);
 
     return (
-        <PageContentBlock title={'Account Activity Log'}>
+        <PageContentBlock title='Account Activity Log'>
+            <h1 className='section-title'>Account activity</h1>
             <FlashMessageRender byKey={'account'} />
-            {(filters.filters?.event || filters.filters?.ip) && (
-                <div className={'flex justify-end mb-2'}>
-                    <Link
-                        to={'#'}
-                        className={classNames(btnStyles.button, btnStyles.text, 'w-full sm:w-auto')}
-                        onClick={() => setFilters((value) => ({ ...value, filters: {} }))}
-                    >
-                        Clear Filters <XCircleIcon className={'w-4 h-4 ml-2'} />
-                    </Link>
-                </div>
-            )}
+            <ActivityTools
+                key={String(hash.event || '')}
+                initial={String(hash.event || '')}
+                onChange={(event, direction) => {
+                    if (!event && history.location.hash) history.replace({ ...history.location, hash: '' });
+                    setFilters({ page: 1, filters: { event }, sorts: { timestamp: direction } });
+                }}
+            />
+
             {!data && isValidating ? (
                 <Spinner centered />
             ) : (
-                <div className={'bg-gray-700'}>
+                <div className='event-list'>
+                    {!data?.items.length && !error && <p className='empty-state'>No matching events.</p>}
                     {data?.items.map((activity) => (
                         <ActivityLogEntry key={activity.id} activity={activity}>
                             {typeof activity.properties.useragent === 'string' && (
                                 <Tooltip content={activity.properties.useragent} placement={'top'}>
                                     <span>
-                                        <DesktopComputerIcon />
+                                        <MonitorIcon />
                                     </span>
                                 </Tooltip>
                             )}
@@ -61,7 +61,7 @@ export default () => {
                     ))}
                 </div>
             )}
-            {data && (
+            {!!data?.items.length && data && (
                 <PaginationFooter
                     pagination={data.pagination}
                     onPageSelect={(page) => setFilters((value) => ({ ...value, page }))}

@@ -1,13 +1,13 @@
 <?php
 
-namespace Pterodactyl\Services\Databases\Hosts;
+namespace ravensrc\Services\Databases\Hosts;
 
-use Pterodactyl\Models\DatabaseHost;
+use ravensrc\Models\DatabaseHost;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Contracts\Encryption\Encrypter;
-use Pterodactyl\Extensions\DynamicDatabaseConnection;
-use Pterodactyl\Contracts\Repository\DatabaseHostRepositoryInterface;
+use ravensrc\Extensions\DynamicDatabaseConnection;
+use ravensrc\Contracts\Repository\DatabaseHostRepositoryInterface;
 
 class HostCreationService
 {

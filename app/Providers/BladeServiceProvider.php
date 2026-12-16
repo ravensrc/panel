@@ -1,6 +1,6 @@
 <?php
 
-namespace Pterodactyl\Providers;
+namespace ravensrc\Providers;
 
 use Illuminate\Support\ServiceProvider;
 

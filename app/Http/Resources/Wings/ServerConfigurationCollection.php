@@ -1,12 +1,12 @@
 <?php
 
-namespace Pterodactyl\Http\Resources\Wings;
+namespace ravensrc\Http\Resources\Wings;
 
-use Pterodactyl\Models\Server;
+use ravensrc\Models\Server;
 use Illuminate\Container\Container;
+use ravensrc\Services\Eggs\EggConfigurationService;
 use Illuminate\Http\Resources\Json\ResourceCollection;
-use Pterodactyl\Services\Eggs\EggConfigurationService;
-use Pterodactyl\Services\Servers\ServerConfigurationStructureService;
+use ravensrc\Services\Servers\ServerConfigurationStructureService;
 
 class ServerConfigurationCollection extends ResourceCollection
 {

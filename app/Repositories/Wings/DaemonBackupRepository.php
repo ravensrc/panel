@@ -1,17 +1,17 @@
 <?php
 
-namespace Pterodactyl\Repositories\Wings;
+namespace ravensrc\Repositories\Wings;
 
+use ravensrc\Models\Backup;
+use ravensrc\Models\Server;
 use Webmozart\Assert\Assert;
-use Pterodactyl\Models\Backup;
-use Pterodactyl\Models\Server;
 use Psr\Http\Message\ResponseInterface;
 use GuzzleHttp\Exception\TransferException;
-use Pterodactyl\Exceptions\Http\Connection\DaemonConnectionException;
+use ravensrc\Exceptions\Http\Connection\DaemonConnectionException;
 
 /**
- * @method \Pterodactyl\Repositories\Wings\DaemonBackupRepository setNode(\Pterodactyl\Models\Node $node)
- * @method \Pterodactyl\Repositories\Wings\DaemonBackupRepository setServer(\Pterodactyl\Models\Server $server)
+ * @method \ravensrc\Repositories\Wings\DaemonBackupRepository setNode(\ravensrc\Models\Node $node)
+ * @method \ravensrc\Repositories\Wings\DaemonBackupRepository setServer(\ravensrc\Models\Server $server)
  */
 class DaemonBackupRepository extends DaemonRepository
 {

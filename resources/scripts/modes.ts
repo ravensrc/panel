@@ -70,7 +70,7 @@ const modes: Mode[] = [
         ext: ['properties', 'ini', 'in'],
         alias: ['ini', 'properties'],
     },
-    { name: 'Pug', mime: 'text/x-pug', mimes: ['text/x-pug', 'text/x-jade'], mode: 'null', ext: ['pug'] },
+    { name: 'Pug', mime: 'text/x-pug', mimes: ['text/x-pug', 'text/x-jade'], mode: 'pug', ext: ['pug'] },
     {
         name: 'Python',
         mime: 'text/x-python',

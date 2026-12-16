@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Events\Auth;
+namespace ravensrc\Events\Auth;
 
-use Pterodactyl\Models\User;
-use Pterodactyl\Events\Event;
+use ravensrc\Models\User;
+use ravensrc\Events\Event;
 
 class ProvidedAuthenticationToken extends Event
 {

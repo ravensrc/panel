@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Contracts\Repository;
+namespace ravensrc\Contracts\Repository;
 
-use Pterodactyl\Models\Allocation;
+use ravensrc\Models\Allocation;
 
 interface AllocationRepositoryInterface extends RepositoryInterface
 {

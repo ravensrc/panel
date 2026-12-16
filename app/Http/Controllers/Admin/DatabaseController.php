@@ -1,19 +1,19 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Admin;
+namespace ravensrc\Http\Controllers\Admin;
 
 use Illuminate\View\View;
-use Pterodactyl\Models\DatabaseHost;
+use ravensrc\Models\DatabaseHost;
 use Illuminate\Http\RedirectResponse;
 use Prologue\Alerts\AlertsMessageBag;
-use Pterodactyl\Http\Controllers\Controller;
-use Pterodactyl\Services\Databases\Hosts\HostUpdateService;
-use Pterodactyl\Http\Requests\Admin\DatabaseHostFormRequest;
-use Pterodactyl\Services\Databases\Hosts\HostCreationService;
-use Pterodactyl\Services\Databases\Hosts\HostDeletionService;
-use Pterodactyl\Contracts\Repository\DatabaseRepositoryInterface;
-use Pterodactyl\Contracts\Repository\LocationRepositoryInterface;
-use Pterodactyl\Contracts\Repository\DatabaseHostRepositoryInterface;
+use ravensrc\Http\Controllers\Controller;
+use ravensrc\Services\Databases\Hosts\HostUpdateService;
+use ravensrc\Http\Requests\Admin\DatabaseHostFormRequest;
+use ravensrc\Services\Databases\Hosts\HostCreationService;
+use ravensrc\Services\Databases\Hosts\HostDeletionService;
+use ravensrc\Contracts\Repository\DatabaseRepositoryInterface;
+use ravensrc\Contracts\Repository\LocationRepositoryInterface;
+use ravensrc\Contracts\Repository\DatabaseHostRepositoryInterface;
 
 class DatabaseController extends Controller
 {
@@ -45,7 +45,7 @@ class DatabaseController extends Controller
     /**
      * Display database host to user.
      *
-     * @throws \Pterodactyl\Exceptions\Repository\RecordNotFoundException
+     * @throws \ravensrc\Exceptions\Repository\RecordNotFoundException
      */
     public function view(int $host): View
     {
@@ -72,9 +72,9 @@ class DatabaseController extends Controller
                 )->flash();
 
                 return redirect()->route('admin.databases')->withInput($request->validated());
-            } else {
-                throw $exception;
             }
+            throw $exception;
+
         }
 
         $this->alert->success('Successfully created a new database host on the system.')->flash();
@@ -103,9 +103,9 @@ class DatabaseController extends Controller
                 )->flash();
 
                 return $redirect->withInput($request->normalize());
-            } else {
-                throw $exception;
             }
+            throw $exception;
+
         }
 
         return $redirect;
@@ -114,7 +114,7 @@ class DatabaseController extends Controller
     /**
      * Handle request to delete a database host.
      *
-     * @throws \Pterodactyl\Exceptions\Service\HasActiveServersException
+     * @throws \ravensrc\Exceptions\Service\HasActiveServersException
      */
     public function delete(int $host): RedirectResponse
     {

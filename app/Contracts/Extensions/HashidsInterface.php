@@ -1,6 +1,6 @@
 <?php
 
-namespace Pterodactyl\Contracts\Extensions;
+namespace ravensrc\Contracts\Extensions;
 
 use Hashids\HashidsInterface as VendorHashidsInterface;
 

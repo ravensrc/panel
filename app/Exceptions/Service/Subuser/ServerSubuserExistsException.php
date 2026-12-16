@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Exceptions\Service\Subuser;
+namespace ravensrc\Exceptions\Service\Subuser;
 
-use Pterodactyl\Exceptions\DisplayException;
+use ravensrc\Exceptions\DisplayException;
 
 class ServerSubuserExistsException extends DisplayException
 {

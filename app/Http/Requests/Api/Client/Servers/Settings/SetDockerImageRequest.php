@@ -1,13 +1,13 @@
 <?php
 
-namespace Pterodactyl\Http\Requests\Api\Client\Servers\Settings;
+namespace ravensrc\Http\Requests\Api\Client\Servers\Settings;
 
+use ravensrc\Models\Server;
 use Webmozart\Assert\Assert;
-use Pterodactyl\Models\Server;
 use Illuminate\Validation\Rule;
-use Pterodactyl\Models\Permission;
-use Pterodactyl\Contracts\Http\ClientPermissionsRequest;
-use Pterodactyl\Http\Requests\Api\Client\ClientApiRequest;
+use ravensrc\Models\Permission;
+use ravensrc\Contracts\Http\ClientPermissionsRequest;
+use ravensrc\Http\Requests\Api\Client\ClientApiRequest;
 
 class SetDockerImageRequest extends ClientApiRequest implements ClientPermissionsRequest
 {

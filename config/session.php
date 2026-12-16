@@ -128,7 +128,7 @@ return [
 
     'cookie' => env(
         'SESSION_COOKIE',
-        Str::slug(env('APP_NAME', 'pterodactyl'), '_') . '_session'
+        Str::slug(env('APP_NAME', 'ravensrc'), '_') . '_session'
     ),
 
     /*
@@ -168,7 +168,7 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    'secure' => env('SESSION_SECURE_COOKIE', str_starts_with(strtolower((string) env('APP_URL')), 'https://')),
 
     /*
     |--------------------------------------------------------------------------

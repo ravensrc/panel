@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Tests\Unit\Rules;
+namespace ravensrc\Tests\Unit\Rules;
 
-use Pterodactyl\Rules\Username;
-use Pterodactyl\Tests\TestCase;
+use ravensrc\Rules\Username;
+use ravensrc\Tests\TestCase;
 
 class UsernameTest extends TestCase
 {

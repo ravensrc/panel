@@ -1,12 +1,12 @@
 <?php
 
-namespace Pterodactyl\Services\Eggs;
+namespace ravensrc\Services\Eggs;
 
+use ravensrc\Models\Egg;
 use Illuminate\Support\Arr;
-use Pterodactyl\Models\Egg;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
-use Pterodactyl\Exceptions\Service\InvalidFileUploadException;
+use ravensrc\Exceptions\Service\InvalidFileUploadException;
 
 class EggParserService
 {
@@ -36,7 +36,14 @@ class EggParserService
      */
     public function fillFromParsed(Egg $model, array $parsed): Egg
     {
+        $branding = validator((array) Arr::get($parsed, 'ravensrc', []), [
+            'category' => 'nullable|string|max:80',
+            'artwork' => 'nullable|in:raven,paper,sandbox,blocks,runtime',
+            'icon' => 'nullable|in:boxes,server,gamepad2,code-xml,network',
+        ])->validate();
+
         return $model->forceFill([
+            ...$branding,
             'name' => Arr::get($parsed, 'name'),
             'description' => Arr::get($parsed, 'description'),
             'features' => Arr::get($parsed, 'features'),

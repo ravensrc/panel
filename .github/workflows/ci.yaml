@@ -3,7 +3,9 @@ name: Tests
 on:
   pull_request:
     branches:
-      - "1.0-develop"
+      - develop
+  push:
+    branches: [develop]
 
 jobs:
   tests:
@@ -17,6 +19,8 @@ jobs:
         php:
           - 8.2
           - 8.3
+          - 8.4
+          - 8.5
         database:
           - mariadb:10
           - mariadb:11
@@ -31,7 +35,7 @@ jobs:
         ports:
           - 3306
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - id: composer-cache
         run: |
           echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
@@ -48,12 +52,19 @@ jobs:
           tools: composer:v2
           coverage: none
       - run: cp .env.ci .env
-      - run: composer install --no-interaction --no-progress --no-suggest --prefer-dist
+      - name: Generate a disposable application key
+        run: php -r 'echo "APP_KEY=base64:", base64_encode(random_bytes(32)), PHP_EOL;' >> "$GITHUB_ENV"
+      - run: composer validate --strict
+      - run: composer audit --locked --no-dev
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Verify clean installation can generate a key
+        run: APP_ENV=production APP_ENVIRONMENT_ONLY=false APP_KEY='' php artisan key:generate --show > /dev/null
       - run: vendor/bin/php-cs-fixer fix --dry-run --diff
       - run: vendor/bin/phpunit --bootstrap vendor/autoload.php tests/Unit
         env:
           DB_HOST: UNIT_NO_DB
       - run: vendor/bin/phpunit tests/Integration
         env:
-          DB_PORT: ${{ job.services.database.ports[3306] }}
+          DB_CONNECTION: ${{ startsWith(matrix.database, 'mariadb:') && 'mariadb' || 'mysql' }}
+          DB_PORT: ${{ job.services.database.ports['3306'] }}
           DB_USERNAME: root

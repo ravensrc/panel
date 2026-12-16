@@ -1,15 +1,15 @@
 <?php
 
-namespace Pterodactyl\Services\Eggs\Sharing;
+namespace ravensrc\Services\Eggs\Sharing;
 
 use Ramsey\Uuid\Uuid;
+use ravensrc\Models\Egg;
+use ravensrc\Models\Nest;
 use Illuminate\Support\Arr;
-use Pterodactyl\Models\Egg;
-use Pterodactyl\Models\Nest;
+use ravensrc\Models\EggVariable;
 use Illuminate\Http\UploadedFile;
-use Pterodactyl\Models\EggVariable;
 use Illuminate\Database\ConnectionInterface;
-use Pterodactyl\Services\Eggs\EggParserService;
+use ravensrc\Services\Eggs\EggParserService;
 
 class EggImporterService
 {
@@ -20,19 +20,18 @@ class EggImporterService
     /**
      * Take an uploaded JSON file and parse it into a new egg.
      *
-     * @throws \Pterodactyl\Exceptions\Service\InvalidFileUploadException|\Throwable
+     * @throws \ravensrc\Exceptions\Service\InvalidFileUploadException|\Throwable
      */
-    public function handle(UploadedFile $file, int $nest): Egg
+    public function handle(UploadedFile $file, ?int $nest = null): Egg
     {
         $parsed = $this->parser->handle($file);
 
-        /** @var Nest $nest */
-        $nest = Nest::query()->with('eggs', 'eggs.variables')->findOrFail($nest);
+        $nest = $nest ? Nest::findOrFail($nest) : null;
 
         return $this->connection->transaction(function () use ($nest, $parsed) {
             $egg = (new Egg())->forceFill([
                 'uuid' => Uuid::uuid4()->toString(),
-                'nest_id' => $nest->id,
+                'nest_id' => $nest?->id,
                 'author' => Arr::get($parsed, 'author'),
                 'copy_script_from' => null,
             ]);

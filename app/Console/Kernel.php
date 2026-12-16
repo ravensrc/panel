@@ -1,17 +1,17 @@
 <?php
 
-namespace Pterodactyl\Console;
+namespace ravensrc\Console;
 
 use Ramsey\Uuid\Uuid;
-use Pterodactyl\Models\ActivityLog;
+use ravensrc\Models\ActivityLog;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Console\PruneCommand;
-use Pterodactyl\Repositories\Eloquent\SettingsRepository;
+use ravensrc\Repositories\Eloquent\SettingsRepository;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
-use Pterodactyl\Services\Telemetry\TelemetryCollectionService;
-use Pterodactyl\Console\Commands\Schedule\ProcessRunnableCommand;
-use Pterodactyl\Console\Commands\Maintenance\PruneOrphanedBackupsCommand;
-use Pterodactyl\Console\Commands\Maintenance\CleanServiceBackupFilesCommand;
+use ravensrc\Services\Telemetry\TelemetryCollectionService;
+use ravensrc\Console\Commands\Schedule\ProcessRunnableCommand;
+use ravensrc\Console\Commands\Maintenance\PruneOrphanedBackupsCommand;
+use ravensrc\Console\Commands\Maintenance\CleanServiceBackupFilesCommand;
 
 class Kernel extends ConsoleKernel
 {
@@ -28,7 +28,17 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // https://laravel.com/docs/10.x/upgrade#redis-cache-tags
+        $schedule->call(fn () => app(\ravensrc\Services\Monitor::class)->collect())->name('monitor.panel')->everyMinute()->withoutOverlapping(3);
+        $schedule->command('raven:monitor-wings')->everyTwoMinutes()->withoutOverlapping(30)->runInBackground();
+        $schedule->call(fn () => app(\ravensrc\Services\Helpers\SoftwareVersionService::class)->refresh())->name('monitor.releases')->hourly()->withoutOverlapping(5);
+        $schedule->call(function () {
+            \Illuminate\Support\Facades\Cache::put('raven:scheduler', time(), 86400);
+            \Illuminate\Support\Facades\DB::table('browser_sessions')->where('expires_at', '<=', now())->delete();
+            \Illuminate\Support\Facades\DB::table('passkey_challenges')->where('expires_at', '<', now())->delete();
+        })->everyMinute();
+        $schedule->call(fn () => \Illuminate\Support\Facades\DB::table('inbox')
+            ->where('created_at', '<', now()->subDays(90))->delete())->daily();
+
         $schedule->command('cache:prune-stale-tags')->hourly();
 
         // Execute scheduled commands for servers every minute, as if there was a normal cron running.
@@ -44,15 +54,15 @@ class Kernel extends ConsoleKernel
             $schedule->command(PruneCommand::class, ['--model' => [ActivityLog::class]])->daily();
         }
 
-        if (config('pterodactyl.telemetry.enabled')) {
+        if (config('ravensrc.telemetry.enabled')) {
             $this->registerTelemetry($schedule);
         }
     }
 
     /**
-     * I wonder what this does.
+     * Schedule telemetry at a stable time for this installation.
      *
-     * @throws \Pterodactyl\Exceptions\Model\DataValidationException
+     * @throws \ravensrc\Exceptions\Model\DataValidationException
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
     private function registerTelemetry(Schedule $schedule): void

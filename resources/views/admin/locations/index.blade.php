@@ -1,81 +1,48 @@
 @extends('layouts.admin')
-
-@section('title')
-    Locations
-@endsection
-
+@section('title','Locations')
 @section('content-header')
-    <h1>Locations<small>All locations that nodes can be assigned to for easier categorization.</small></h1>
-    <ol class="breadcrumb">
-        <li><a href="{{ route('admin.index') }}">Admin</a></li>
-        <li class="active">Locations</li>
-    </ol>
+<h1>Locations <small>{{ count($locations) }}</small></h1>
 @endsection
-
 @section('content')
-<div class="row">
-    <div class="col-xs-12">
-        <div class="box box-primary">
-            <div class="box-header with-border">
-                <h3 class="box-title">Location List</h3>
-                <div class="box-tools">
-                    <button class="btn btn-sm btn-primary" data-toggle="modal" data-target="#newLocationModal">Create New</button>
-                </div>
-            </div>
-            <div class="box-body table-responsive no-padding">
-                <table class="table table-hover">
-                    <tbody>
-                        <tr>
-                            <th>ID</th>
-                            <th>Short Code</th>
-                            <th>Description</th>
-                            <th class="text-center">Nodes</th>
-                            <th class="text-center">Servers</th>
-                        </tr>
-                        @foreach ($locations as $location)
-                            <tr>
-                                <td><code>{{ $location->id }}</code></td>
-                                <td><a href="{{ route('admin.locations.view', $location->id) }}">{{ $location->short }}</a></td>
-                                <td>{{ $location->long }}</td>
-                                <td class="text-center">{{ $location->nodes_count }}</td>
-                                <td class="text-center">{{ $location->servers_count }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+<section class="register">
+<div class="controls">
+<div class="tools"><input class="control" type="search" data-find aria-label="Filter Locations" placeholder="Filter Locations"><output></output></div>
+<button class="action primary" data-open data-target="#newLocationModal">Add location</button>
 </div>
-<div class="modal fade" id="newLocationModal" tabindex="-1" role="dialog">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <form action="{{ route('admin.locations') }}" method="POST">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                    <h4 class="modal-title">Create Location</h4>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <label for="pShortModal" class="form-label">Short Code</label>
-                            <input type="text" name="short" id="pShortModal" class="form-control" />
-                            <p class="text-muted small">A short identifier used to distinguish this location from others. Must be between 1 and 60 characters, for example, <code>us.nyc.lvl3</code>.</p>
-                        </div>
-                        <div class="col-md-12">
-                            <label for="pLongModal" class="form-label">Description</label>
-                            <textarea name="long" id="pLongModal" class="form-control" rows="4"></textarea>
-                            <p class="text-muted small">A longer description of this location. Must be less than 191 characters.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    {!! csrf_field() !!}
-                    <button type="button" class="btn btn-default btn-sm pull-left" data-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-success btn-sm">Create</button>
-                </div>
-            </form>
+<div class="scroll"><table class="records"><thead><tr><th>Region</th><th>Description</th><th>Nodes</th><th>Servers</th></tr></thead><tbody>
+@forelse($locations as $location)
+<tr>
+<td><a href="/admin/locations/view/{{ $location->id }}">{{ $location->short }}</a><small>Location #{{ $location->id }}</small></td>
+<td>{{ $location->long }}</td>
+<td>{{ $location->nodes_count }} nodes</td>
+<td>{{ $location->servers_count }} servers</td>
+</tr>
+@empty
+<tr class="blank"><td colspan="4"><i class="ui-icon i-search"></i>
+<p class="caption">No locations to display.</p>
+</td></tr>
+@endforelse
+</tbody></table></div>
+</section>
+<dialog class="drawer" id="newLocationModal">
+    <form action="{{ route('admin.locations') }}" method="POST">
+        <header>
+            <button type="button" class="close" data-close aria-label="Close"><i class="ui-icon i-x" aria-hidden="true"></i></button>
+            <h4 class="modal-title">Create Location</h4>
+        </header>
+        <div class="fields">
+                    <label for="pShortModal" class="form-label">Short Code</label>
+                    <input type="text" name="short" id="pShortModal" class="control" />
+                    <p class="text-muted small">A short identifier used to distinguish this location from others. Must be between 1 and 60 characters, for example, <code>us.nyc.lvl3</code>.</p>
+                    <label for="pLongModal" class="form-label">Description</label>
+                    <textarea name="long" id="pLongModal" class="control" rows="4"></textarea>
+                    <p class="text-muted small">A longer description of this location. Must be less than 191 characters.</p>
         </div>
-    </div>
-</div>
+        <footer class="actions">
+            {!! csrf_field() !!}
+            <button type="button" class="action secondary" data-close>Cancel</button>
+            <button type="submit" class="action primary">Create</button>
+        </footer>
+    </form>
+</dialog>
 @endsection

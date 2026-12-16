@@ -1,12 +1,12 @@
 <?php
 
-namespace Pterodactyl\Tests\Unit\Http\Middleware;
+namespace ravensrc\Tests\Unit\Http\Middleware;
 
 use Mockery as m;
+use ravensrc\Models\User;
 use Mockery\MockInterface;
-use Pterodactyl\Models\User;
 use Illuminate\Foundation\Application;
-use Pterodactyl\Http\Middleware\LanguageMiddleware;
+use ravensrc\Http\Middleware\LanguageMiddleware;
 
 class LanguageMiddlewareTest extends MiddlewareTestCase
 {

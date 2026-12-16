@@ -1,3 +1,5 @@
+import { ServerContext } from '@/state/server';
+import ActivityTools from '@/components/elements/activity/ActivityTools';
 import React, { useEffect, useState } from 'react';
 import { useActivityLogs } from '@/api/server/activity';
 import ServerContentBlock from '@/components/elements/ServerContentBlock';
@@ -7,13 +9,12 @@ import Spinner from '@/components/elements/Spinner';
 import ActivityLogEntry from '@/components/elements/activity/ActivityLogEntry';
 import PaginationFooter from '@/components/elements/table/PaginationFooter';
 import { ActivityLogFilters } from '@/api/account/activity';
-import { Link } from 'react-router-dom';
-import classNames from 'classnames';
-import { styles as btnStyles } from '@/components/elements/button/index';
-import { XCircleIcon } from '@heroicons/react/solid';
+import { useHistory } from 'react-router-dom';
 import useLocationHash from '@/plugins/useLocationHash';
 
 export default () => {
+    const resource = ServerContext.useStoreState((s) => s.server.data?.name);
+    const history = useHistory();
     const { hash } = useLocationHash();
     const { clearAndAddHttpError } = useFlashKey('server:activity');
     const [filters, setFilters] = useState<ActivityLogFilters>({ page: 1, sorts: { timestamp: -1 } });
@@ -24,7 +25,7 @@ export default () => {
     });
 
     useEffect(() => {
-        setFilters((value) => ({ ...value, filters: { ip: hash.ip, event: hash.event } }));
+        setFilters((value) => ({ ...value, page: 1, filters: { event: hash.event } }));
     }, [hash]);
 
     useEffect(() => {
@@ -34,31 +35,28 @@ export default () => {
     return (
         <ServerContentBlock title={'Activity Log'}>
             <FlashMessageRender byKey={'server:activity'} />
-            {(filters.filters?.event || filters.filters?.ip) && (
-                <div className={'flex justify-end mb-2'}>
-                    <Link
-                        to={'#'}
-                        className={classNames(btnStyles.button, btnStyles.text, 'w-full sm:w-auto')}
-                        onClick={() => setFilters((value) => ({ ...value, filters: {} }))}
-                    >
-                        Clear Filters <XCircleIcon className={'w-4 h-4 ml-2'} />
-                    </Link>
-                </div>
-            )}
+            <ActivityTools
+                key={String(hash.event || '')}
+                initial={String(hash.event || '')}
+                onChange={(event, direction) => {
+                    if (!event && history.location.hash) history.replace({ ...history.location, hash: '' });
+                    setFilters({ page: 1, filters: { event }, sorts: { timestamp: direction } });
+                }}
+            />
+
             {!data && isValidating ? (
                 <Spinner centered />
-            ) : !data?.items.length ? (
-                <p className={'text-sm text-center text-gray-400'}>No activity logs available for this server.</p>
             ) : (
-                <div className={'bg-gray-700'}>
+                <div className='event-list'>
+                    {!data?.items.length && !error && <p className='empty-state'>No matching events.</p>}
                     {data?.items.map((activity) => (
-                        <ActivityLogEntry key={activity.id} activity={activity}>
+                        <ActivityLogEntry resource={resource} key={activity.id} activity={activity}>
                             <span />
                         </ActivityLogEntry>
                     ))}
                 </div>
             )}
-            {data && (
+            {!!data?.items.length && data && (
                 <PaginationFooter
                     pagination={data.pagination}
                     onPageSelect={(page) => setFilters((value) => ({ ...value, page }))}

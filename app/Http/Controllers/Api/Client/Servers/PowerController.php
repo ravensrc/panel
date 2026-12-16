@@ -1,13 +1,13 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Api\Client\Servers;
+namespace ravensrc\Http\Controllers\Api\Client\Servers;
 
+use ravensrc\Models\Server;
 use Illuminate\Http\Response;
-use Pterodactyl\Models\Server;
-use Pterodactyl\Facades\Activity;
-use Pterodactyl\Repositories\Wings\DaemonPowerRepository;
-use Pterodactyl\Http\Controllers\Api\Client\ClientApiController;
-use Pterodactyl\Http\Requests\Api\Client\Servers\SendPowerRequest;
+use ravensrc\Facades\Activity;
+use ravensrc\Repositories\Wings\DaemonPowerRepository;
+use ravensrc\Http\Controllers\Api\Client\ClientApiController;
+use ravensrc\Http\Requests\Api\Client\Servers\SendPowerRequest;
 
 class PowerController extends ClientApiController
 {

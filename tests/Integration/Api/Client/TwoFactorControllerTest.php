@@ -1,12 +1,12 @@
 <?php
 
-namespace Pterodactyl\Tests\Integration\Api\Client;
+namespace ravensrc\Tests\Integration\Api\Client;
 
 use Carbon\Carbon;
-use Pterodactyl\Models\User;
+use ravensrc\Models\User;
 use Illuminate\Http\Response;
 use PragmaRX\Google2FA\Google2FA;
-use Pterodactyl\Models\RecoveryToken;
+use ravensrc\Models\RecoveryToken;
 use PHPUnit\Framework\ExpectationFailedException;
 
 class TwoFactorControllerTest extends ClientApiIntegrationTestCase
@@ -101,11 +101,14 @@ class TwoFactorControllerTest extends ClientApiIntegrationTestCase
 
         $tokens = RecoveryToken::query()->where('user_id', $user->id)->get();
         $this->assertCount(10, $tokens);
-        $this->assertStringStartsWith('$2y$10$', $tokens[0]->token);
+        foreach ($tokens as $token) {
+            $info = password_get_info($token->token);
+            $this->assertSame('bcrypt', $info['algoName']);
+            $this->assertSame(PASSWORD_BCRYPT_DEFAULT_COST, $info['options']['cost']);
+        }
         // Ensure the recovery tokens that were created include a "created_at" timestamp
         // value on them.
         //
-        // @see https://github.com/pterodactyl/panel/issues/3163
         $this->assertNotNull($tokens[0]->created_at);
 
         $tokens = $tokens->pluck('token')->toArray();
@@ -117,7 +120,7 @@ class TwoFactorControllerTest extends ClientApiIntegrationTestCase
                 }
             }
 
-            throw new ExpectationFailedException(sprintf('Failed asserting that token [%s] exists as a hashed value in recovery_tokens table.', $raw));
+            throw new ExpectationFailedException('No matching hashed recovery token was found.');
         }
     }
 

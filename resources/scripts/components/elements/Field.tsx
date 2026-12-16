@@ -19,24 +19,32 @@ const Field = forwardRef<HTMLInputElement, Props>(
             {({ field, form: { errors, touched } }: FieldProps) => (
                 <div>
                     {label && (
-                        <Label htmlFor={id} isLight={light}>
+                        <Label htmlFor={id ?? name} isLight={light}>
                             {label}
                         </Label>
                     )}
                     <Input
-                        id={id}
+                        id={id ?? name}
+                        aria-describedby={
+                            (touched[field.name] && errors[field.name]) || description
+                                ? (id ?? name) + '-help'
+                                : undefined
+                        }
+                        aria-invalid={!!(touched[field.name] && errors[field.name])}
                         {...field}
                         {...props}
                         isLight={light}
                         hasError={!!(touched[field.name] && errors[field.name])}
                     />
                     {touched[field.name] && errors[field.name] ? (
-                        <p className={'input-help error'}>
+                        <p id={(id ?? name) + '-help'} className={'input-help error'}>
                             {(errors[field.name] as string).charAt(0).toUpperCase() +
                                 (errors[field.name] as string).slice(1)}
                         </p>
                     ) : description ? (
-                        <p className={'input-help'}>{description}</p>
+                        <p id={(id ?? name) + '-help'} className={'input-help'}>
+                            {description}
+                        </p>
                     ) : null}
                 </div>
             )}

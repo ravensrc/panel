@@ -1,6 +1,6 @@
 <?php
 
-namespace Pterodactyl\Enum;
+namespace ravensrc\Enum;
 
 enum JwtScope: string
 {

@@ -1,5 +1,6 @@
 {
- "name": "App",
+ "name": "ravensrc Panel",
+ "short_name": "ravensrc",
  "icons": [
   {
    "src": "\/android-icon-36x36.png",

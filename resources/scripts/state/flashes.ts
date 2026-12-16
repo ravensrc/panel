@@ -7,6 +7,7 @@ export interface FlashStore {
     addFlash: Action<FlashStore, FlashMessage>;
     addError: Action<FlashStore, { message: string; key?: string }>;
     clearAndAddHttpError: Action<FlashStore, { error?: Error | any | null; key?: string }>;
+    dismissFlash: Action<FlashStore, number>;
     clearFlashes: Action<FlashStore, string | void>;
 }
 
@@ -46,6 +47,9 @@ const flashes: FlashStore = {
         }
     }),
 
+    dismissFlash: action((state, index) => {
+        state.items.splice(index, 1);
+    }),
     clearFlashes: action((state, payload) => {
         state.items = payload ? state.items.filter((flashes) => flashes.key !== payload) : [];
     }),

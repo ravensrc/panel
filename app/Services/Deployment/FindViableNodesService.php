@@ -1,12 +1,13 @@
 <?php
 
-namespace Pterodactyl\Services\Deployment;
+namespace ravensrc\Services\Deployment;
 
-use Pterodactyl\Models\Node;
+use ravensrc\Models\Node;
+use ravensrc\Models\Server;
 use Webmozart\Assert\Assert;
 use Illuminate\Support\Collection;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Pterodactyl\Exceptions\Service\Deployment\NoViableNodeException;
+use ravensrc\Exceptions\Service\Deployment\NoViableNodeException;
 
 class FindViableNodesService
 {
@@ -71,19 +72,22 @@ class FindViableNodesService
         Assert::integer($this->disk, 'Disk space must be an int, got %s');
         Assert::integer($this->memory, 'Memory usage must be an int, got %s');
 
-        $query = Node::query()->select('nodes.*')
-            ->selectRaw('IFNULL(SUM(servers.memory), 0) as sum_memory')
-            ->selectRaw('IFNULL(SUM(servers.disk), 0) as sum_disk')
-            ->leftJoin('servers', 'servers.node_id', '=', 'nodes.id')
-            ->where('nodes.public', 1);
+        $usage = Server::query()
+            ->select('node_id')
+            ->selectRaw('SUM(memory) as sum_memory, SUM(disk) as sum_disk')
+            ->groupBy('node_id');
+
+        $results = Node::query()->select('nodes.*')
+            ->selectRaw('COALESCE(usage_totals.sum_memory, 0) as sum_memory')
+            ->selectRaw('COALESCE(usage_totals.sum_disk, 0) as sum_disk')
+            ->leftJoinSub($usage, 'usage_totals', 'usage_totals.node_id', '=', 'nodes.id')
+            ->where('nodes.public', 1)
+            ->whereRaw('(COALESCE(usage_totals.sum_memory, 0) + ?) <= (nodes.memory * (1 + (nodes.memory_overallocate / 100)))', [$this->memory])
+            ->whereRaw('(COALESCE(usage_totals.sum_disk, 0) + ?) <= (nodes.disk * (1 + (nodes.disk_overallocate / 100)))', [$this->disk]);
 
         if (!empty($this->locations)) {
-            $query = $query->whereIn('nodes.location_id', $this->locations);
+            $results->whereIn('nodes.location_id', $this->locations);
         }
-
-        $results = $query->groupBy('nodes.id')
-            ->havingRaw('(IFNULL(SUM(servers.memory), 0) + ?) <= (nodes.memory * (1 + (nodes.memory_overallocate / 100)))', [$this->memory])
-            ->havingRaw('(IFNULL(SUM(servers.disk), 0) + ?) <= (nodes.disk * (1 + (nodes.disk_overallocate / 100)))', [$this->disk]);
 
         if (!is_null($page)) {
             $results = $results->paginate($perPage ?? 50, ['*'], 'page', $page);

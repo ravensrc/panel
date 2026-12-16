@@ -1,13 +1,13 @@
 <?php
 
-namespace Pterodactyl\Services\Databases;
+namespace ravensrc\Services\Databases;
 
-use Pterodactyl\Models\Database;
-use Pterodactyl\Helpers\Utilities;
+use ravensrc\Models\Database;
+use ravensrc\Helpers\Utilities;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Contracts\Encryption\Encrypter;
-use Pterodactyl\Extensions\DynamicDatabaseConnection;
-use Pterodactyl\Contracts\Repository\DatabaseRepositoryInterface;
+use ravensrc\Extensions\DynamicDatabaseConnection;
+use ravensrc\Contracts\Repository\DatabaseRepositoryInterface;
 
 class DatabasePasswordService
 {

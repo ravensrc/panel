@@ -1,35 +1,12 @@
+import { surface, transition } from '@/motion';
 import React, { useRef, useState } from 'react';
 import { Dialog as HDialog } from '@headlessui/react';
 import { Button } from '@/components/elements/button/index';
-import { XIcon } from '@heroicons/react/solid';
+import { XIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { DialogContext, IconPosition, RenderDialogProps, styles } from './';
 
-const variants = {
-    open: {
-        scale: 1,
-        opacity: 1,
-        transition: {
-            type: 'spring',
-            damping: 15,
-            stiffness: 300,
-            duration: 0.15,
-        },
-    },
-    closed: {
-        scale: 0.75,
-        opacity: 0,
-        transition: {
-            type: 'easeIn',
-            duration: 0.15,
-        },
-    },
-    bounce: {
-        scale: 0.95,
-        opacity: 1,
-        transition: { type: 'linear', duration: 0.075 },
-    },
-};
+const variants = { open: surface.animate, closed: surface.initial, bounce: { scale: 0.99 } };
 
 export default ({
     open,
@@ -68,11 +45,11 @@ export default ({
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.15 }}
+                        transition={transition}
                         open={open}
                         onClose={onDialogClose}
                     >
-                        <div className={'fixed inset-0 bg-gray-900/50 z-40'} />
+                        <div className={'raven-shade fixed inset-0 z-40'} />
                         <div className={'fixed inset-0 overflow-y-auto z-50'}>
                             <div
                                 ref={container}
@@ -113,6 +90,7 @@ export default ({
                                             <Button.Text
                                                 size={Button.Sizes.Small}
                                                 shape={Button.Shapes.IconSquare}
+                                                aria-label='Close dialog'
                                                 onClick={onClose}
                                                 className={'group'}
                                             >

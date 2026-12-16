@@ -1,22 +1,21 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Admin;
+namespace ravensrc\Http\Controllers\Admin;
 
 use Ramsey\Uuid\Uuid;
+use ravensrc\Models\Egg;
 use Illuminate\View\View;
+use ravensrc\Models\Mount;
 use Illuminate\Http\Request;
-use Pterodactyl\Models\Nest;
 use Illuminate\Http\Response;
-use Pterodactyl\Models\Mount;
-use Pterodactyl\Models\Location;
+use ravensrc\Models\Location;
 use Illuminate\Http\RedirectResponse;
 use Prologue\Alerts\AlertsMessageBag;
+use ravensrc\Http\Controllers\Controller;
 use Illuminate\View\Factory as ViewFactory;
-use Pterodactyl\Http\Controllers\Controller;
-use Pterodactyl\Http\Requests\Admin\MountFormRequest;
-use Pterodactyl\Repositories\Eloquent\MountRepository;
-use Pterodactyl\Contracts\Repository\NestRepositoryInterface;
-use Pterodactyl\Contracts\Repository\LocationRepositoryInterface;
+use ravensrc\Http\Requests\Admin\MountFormRequest;
+use ravensrc\Repositories\Eloquent\MountRepository;
+use ravensrc\Contracts\Repository\LocationRepositoryInterface;
 
 class MountController extends Controller
 {
@@ -25,7 +24,6 @@ class MountController extends Controller
      */
     public function __construct(
         protected AlertsMessageBag $alert,
-        protected NestRepositoryInterface $nestRepository,
         protected LocationRepositoryInterface $locationRepository,
         protected MountRepository $repository,
         protected ViewFactory $view,
@@ -45,16 +43,16 @@ class MountController extends Controller
     /**
      * Return the mount view page.
      *
-     * @throws \Pterodactyl\Exceptions\Repository\RecordNotFoundException
+     * @throws \ravensrc\Exceptions\Repository\RecordNotFoundException
      */
     public function view(string $id): View
     {
-        $nests = Nest::query()->with('eggs')->get();
+        $eggs = Egg::orderBy('name')->get();
         $locations = Location::query()->with('nodes')->get();
 
         return view('admin.mounts.view', [
             'mount' => $this->repository->getWithRelations($id),
-            'nests' => $nests,
+            'eggs' => $eggs,
             'locations' => $locations,
         ]);
     }

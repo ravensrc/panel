@@ -1,12 +1,12 @@
 <?php
 
-namespace Pterodactyl\Transformers\Api\Application;
+namespace ravensrc\Transformers\Api\Application;
 
+use ravensrc\Models\EggVariable;
 use League\Fractal\Resource\Item;
-use Pterodactyl\Models\EggVariable;
-use Pterodactyl\Models\ServerVariable;
+use ravensrc\Models\ServerVariable;
+use ravensrc\Services\Acl\Api\AdminAcl;
 use League\Fractal\Resource\NullResource;
-use Pterodactyl\Services\Acl\Api\AdminAcl;
 
 class ServerVariableTransformer extends BaseTransformer
 {
@@ -34,7 +34,7 @@ class ServerVariableTransformer extends BaseTransformer
     /**
      * Return the parent service variable data.
      *
-     * @throws \Pterodactyl\Exceptions\Transformer\InvalidTransformerLevelException
+     * @throws \ravensrc\Exceptions\Transformer\InvalidTransformerLevelException
      */
     public function includeParent(EggVariable $variable): Item|NullResource
     {
@@ -42,8 +42,10 @@ class ServerVariableTransformer extends BaseTransformer
             return $this->null();
         }
 
-        $variable->loadMissing('variable');
+        // The server relation already returns the egg definition with an extra server-specific value.
+        $definition = clone $variable;
+        $definition->makeHidden('server_value');
 
-        return $this->item($variable->getRelation('variable'), $this->makeTransformer(EggVariableTransformer::class), 'variable');
+        return $this->item($definition, $this->makeTransformer(EggVariableTransformer::class), 'variable');
     }
 }

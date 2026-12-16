@@ -1,10 +1,10 @@
 <?php
 
-namespace Pterodactyl\Transformers\Api\Client;
+namespace ravensrc\Transformers\Api\Client;
 
+use ravensrc\Models\User;
 use Illuminate\Support\Str;
-use Pterodactyl\Models\User;
-use Pterodactyl\Models\ActivityLog;
+use ravensrc\Models\ActivityLog;
 use Illuminate\Database\Eloquent\Model;
 
 class ActivityLogTransformer extends BaseClientTransformer
@@ -28,6 +28,7 @@ class ActivityLogTransformer extends BaseClientTransformer
             'is_api' => !is_null($model->api_key_id),
             'ip' => $this->canViewIP($model->actor) ? $model->ip : null,
             'description' => $model->description,
+            'summary' => \ravensrc\Services\ActivitySummary::describe($model),
             'properties' => $this->properties($model),
             'has_additional_metadata' => $this->hasAdditionalMetadata($model),
             'timestamp' => $model->timestamp->toAtomString(),
@@ -54,6 +55,7 @@ class ActivityLogTransformer extends BaseClientTransformer
         }
 
         $properties = $model->properties
+            ->reject(fn ($value, $key) => preg_match('/pass|token|authorization|secret|credential|cookie|command|environment|variables|headers|session|otp|private.key|api.key|payload|^key$|^value$/i', (string) $key) || (in_array($key, ['old', 'new'], true) && !in_array($model->event, ['server:settings.rename', 'server:startup.image'], true)))
             ->mapWithKeys(function ($value, $key) use ($model) {
                 if ($key === 'ip' && !optional($model->actor)->is($this->request->user())) {
                     return [$key => '[hidden]'];
@@ -68,7 +70,7 @@ class ActivityLogTransformer extends BaseClientTransformer
                     return [$key => $value];
                 }
 
-                return [$key => $value, "{$key}_count" => count($value)];
+                return [$key => array_values(array_filter($value, 'is_scalar')), "{$key}_count" => count($value)];
             });
 
         $keys = $properties->keys()->filter(fn ($key) => Str::endsWith($key, '_count'))->values();

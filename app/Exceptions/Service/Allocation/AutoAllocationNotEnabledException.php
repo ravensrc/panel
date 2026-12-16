@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Exceptions\Service\Allocation;
+namespace ravensrc\Exceptions\Service\Allocation;
 
-use Pterodactyl\Exceptions\DisplayException;
+use ravensrc\Exceptions\DisplayException;
 
 class AutoAllocationNotEnabledException extends DisplayException
 {

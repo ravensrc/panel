@@ -1,13 +1,13 @@
 import React, { useContext, useEffect } from 'react';
-import { CheckIcon, ExclamationIcon, InformationCircleIcon, ShieldExclamationIcon } from '@heroicons/react/outline';
+import { CheckIcon, TriangleAlertIcon, InfoIcon, ShieldAlertIcon } from 'lucide-react';
 import classNames from 'classnames';
 import { DialogContext, DialogIconProps, styles } from './';
 
 const icons = {
-    danger: ShieldExclamationIcon,
-    warning: ExclamationIcon,
+    danger: ShieldAlertIcon,
+    warning: TriangleAlertIcon,
     success: CheckIcon,
-    info: InformationCircleIcon,
+    info: InfoIcon,
 };
 
 export default ({ type, position, className }: DialogIconProps) => {

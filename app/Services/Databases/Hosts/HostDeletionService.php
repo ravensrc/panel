@@ -1,10 +1,10 @@
 <?php
 
-namespace Pterodactyl\Services\Databases\Hosts;
+namespace ravensrc\Services\Databases\Hosts;
 
-use Pterodactyl\Exceptions\Service\HasActiveServersException;
-use Pterodactyl\Contracts\Repository\DatabaseRepositoryInterface;
-use Pterodactyl\Contracts\Repository\DatabaseHostRepositoryInterface;
+use ravensrc\Exceptions\Service\HasActiveServersException;
+use ravensrc\Contracts\Repository\DatabaseRepositoryInterface;
+use ravensrc\Contracts\Repository\DatabaseHostRepositoryInterface;
 
 class HostDeletionService
 {

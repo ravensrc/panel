@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Http\Requests\Api\Application\Locations;
+namespace ravensrc\Http\Requests\Api\Application\Locations;
 
-use Pterodactyl\Models\Location;
+use ravensrc\Models\Location;
 
 class UpdateLocationRequest extends StoreLocationRequest
 {

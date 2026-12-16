@@ -1,15 +1,15 @@
 <?php
 
-namespace Pterodactyl\Repositories\Wings;
+namespace ravensrc\Repositories\Wings;
 
-use Pterodactyl\Models\Node;
+use ravensrc\Models\Node;
 use Psr\Http\Message\ResponseInterface;
 use GuzzleHttp\Exception\TransferException;
-use Pterodactyl\Exceptions\Http\Connection\DaemonConnectionException;
+use ravensrc\Exceptions\Http\Connection\DaemonConnectionException;
 
 /**
- * @method \Pterodactyl\Repositories\Wings\DaemonConfigurationRepository setNode(\Pterodactyl\Models\Node $node)
- * @method \Pterodactyl\Repositories\Wings\DaemonConfigurationRepository setServer(\Pterodactyl\Models\Server $server)
+ * @method \ravensrc\Repositories\Wings\DaemonConfigurationRepository setNode(\ravensrc\Models\Node $node)
+ * @method \ravensrc\Repositories\Wings\DaemonConfigurationRepository setServer(\ravensrc\Models\Server $server)
  */
 class DaemonConfigurationRepository extends DaemonRepository
 {

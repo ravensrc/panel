@@ -1,13 +1,13 @@
 <?php
 
-namespace Pterodactyl\Http\Requests\Api\Client;
+namespace ravensrc\Http\Requests\Api\Client;
 
-use Pterodactyl\Models\Server;
-use Pterodactyl\Contracts\Http\ClientPermissionsRequest;
-use Pterodactyl\Http\Requests\Api\Application\ApplicationApiRequest;
+use ravensrc\Models\Server;
+use ravensrc\Contracts\Http\ClientPermissionsRequest;
+use ravensrc\Http\Requests\Api\Application\ApplicationApiRequest;
 
 /**
- * @method \Pterodactyl\Models\User user($guard = null)
+ * @method \ravensrc\Models\User user($guard = null)
  */
 class ClientApiRequest extends ApplicationApiRequest
 {

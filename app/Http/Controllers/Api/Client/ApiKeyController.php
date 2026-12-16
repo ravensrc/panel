@@ -1,15 +1,15 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Api\Client;
+namespace ravensrc\Http\Controllers\Api\Client;
 
-use Pterodactyl\Models\ApiKey;
+use ravensrc\Models\ApiKey;
+use ravensrc\Facades\Activity;
 use Illuminate\Http\JsonResponse;
-use Pterodactyl\Facades\Activity;
 use Illuminate\Support\Facades\DB;
-use Pterodactyl\Exceptions\DisplayException;
-use Pterodactyl\Http\Requests\Api\Client\ClientApiRequest;
-use Pterodactyl\Transformers\Api\Client\ApiKeyTransformer;
-use Pterodactyl\Http\Requests\Api\Client\Account\StoreApiKeyRequest;
+use ravensrc\Exceptions\DisplayException;
+use ravensrc\Http\Requests\Api\Client\ClientApiRequest;
+use ravensrc\Transformers\Api\Client\ApiKeyTransformer;
+use ravensrc\Http\Requests\Api\Client\Account\StoreApiKeyRequest;
 
 class ApiKeyController extends ClientApiController
 {

@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Observers;
+namespace ravensrc\Observers;
 
-use Pterodactyl\Models\EggVariable;
+use ravensrc\Models\EggVariable;
 
 class EggVariableObserver
 {

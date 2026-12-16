@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Transformers\Api\Client;
+namespace ravensrc\Transformers\Api\Client;
 
-use Pterodactyl\Models\EggVariable;
+use ravensrc\Models\EggVariable;
 
 class EggVariableTransformer extends BaseClientTransformer
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Pterodactyl\Events;
+namespace ravensrc\Events;
 
 abstract class Event
 {

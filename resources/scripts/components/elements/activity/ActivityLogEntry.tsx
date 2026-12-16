@@ -1,67 +1,57 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Tooltip from '@/components/elements/tooltip/Tooltip';
-import Translate from '@/components/elements/Translate';
 import { format, formatDistanceToNowStrict } from 'date-fns';
 import { ActivityLog } from '@definitions/user';
 import ActivityLogMetaButton from '@/components/elements/activity/ActivityLogMetaButton';
-import { FolderOpenIcon, TerminalIcon } from '@heroicons/react/solid';
+import { FolderOpenIcon, TerminalIcon, ShieldCheck, Server, User, Activity } from 'lucide-react';
 import classNames from 'classnames';
 import style from './style.module.css';
-import Avatar from '@/components/Avatar';
+
 import useLocationHash from '@/plugins/useLocationHash';
-import { getObjectKeys, isObject } from '@/lib/objects';
 
 interface Props {
     activity: ActivityLog;
+    resource?: string;
     children?: React.ReactNode;
 }
 
-function wrapProperties(value: unknown): any {
-    if (value === null || typeof value === 'string' || typeof value === 'number') {
-        return `<strong>${String(value)}</strong>`;
-    }
-
-    if (isObject(value)) {
-        return getObjectKeys(value).reduce((obj, key) => {
-            if (key === 'count' || (typeof key === 'string' && key.endsWith('_count'))) {
-                return { ...obj, [key]: value[key] };
-            }
-            return { ...obj, [key]: wrapProperties(value[key]) };
-        }, {} as Record<string, unknown>);
-    }
-
-    if (Array.isArray(value)) {
-        return value.map(wrapProperties);
-    }
-
-    return value;
-}
-
-export default ({ activity, children }: Props) => {
+export default ({ activity, resource, children }: Props) => {
     const { pathTo } = useLocationHash();
+    const label = activity.event
+        .split(':')
+        .pop()!
+        .replace(/[._-]+/g, ' ')
+        .replace(/^./, (v) => v.toUpperCase());
     const actor = activity.relationships.actor;
-    const properties = wrapProperties(activity.properties);
+    const group = activity.event.split(':')[0];
+    const [category, Icon] =
+        group === 'auth'
+            ? (['Security', ShieldCheck] as const)
+            : group === 'server'
+            ? (['Server', Server] as const)
+            : group === 'user'
+            ? (['Account', User] as const)
+            : (['System', Activity] as const);
 
     return (
-        <div className={'grid grid-cols-10 py-4 border-b-2 border-gray-800 last:rounded-b last:border-0 group'}>
-            <div className={'hidden sm:flex sm:col-span-1 items-center justify-center select-none'}>
-                <div className={'flex items-center w-10 h-10 rounded-full bg-gray-600 overflow-hidden'}>
-                    <Avatar name={actor?.uuid || 'system'} />
-                </div>
+        <div className='event-row group'>
+            <div className='event-category'>
+                <Icon size={16} />
+                {category}
             </div>
-            <div className={'col-span-10 sm:col-span-9 flex'}>
-                <div className={'flex-1 px-4 sm:px-0'}>
-                    <div className={'flex items-center text-gray-50'}>
+            <div className='event-body'>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                    <div className='flex flex-wrap items-center'>
                         <Tooltip placement={'top'} content={actor?.email || 'System User'}>
                             <span>{actor?.username || 'System'}</span>
                         </Tooltip>
                         <span className={'text-gray-400'}>&nbsp;&mdash;&nbsp;</span>
                         <Link
                             to={`#${pathTo({ event: activity.event })}`}
-                            className={'transition-colors duration-75 active:text-cyan-400 hover:text-cyan-400'}
+                            className={'transition-colors duration-75 active:text-neutral-300 hover:text-neutral-300'}
                         >
-                            {activity.event}
+                            {activity.description || label}
                         </Link>
                         <div className={classNames(style.icons, 'group-hover:text-gray-300')}>
                             {activity.isApi && (
@@ -77,9 +67,7 @@ export default ({ activity, children }: Props) => {
                             {children}
                         </div>
                     </div>
-                    <p className={style.description}>
-                        <Translate ns={'activity'} values={properties} i18nKey={activity.event.replace(':', '.')} />
-                    </p>
+                    {resource && <div className={style.description}>{resource}</div>}
                     <div className={'mt-1 flex items-center text-sm'}>
                         {activity.ip && (
                             <span>
@@ -88,7 +76,10 @@ export default ({ activity, children }: Props) => {
                             </span>
                         )}
                         <Tooltip placement={'right'} content={format(activity.timestamp, 'MMM do, yyyy H:mm:ss')}>
-                            <span>{formatDistanceToNowStrict(activity.timestamp, { addSuffix: true })}</span>
+                            <span>
+                                {format(activity.timestamp, 'MMM d, yyyy HH:mm:ss')} &middot;{' '}
+                                {formatDistanceToNowStrict(activity.timestamp, { addSuffix: true })}
+                            </span>
                         </Tooltip>
                     </div>
                 </div>

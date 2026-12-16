@@ -1,14 +1,12 @@
 import React from 'react';
-import tw from 'twin.macro';
-import Icon from '@/components/elements/Icon';
-import { faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
+import { TriangleAlert } from 'lucide-react';
 
 interface State {
     hasError: boolean;
 }
 
 // eslint-disable-next-line @typescript-eslint/ban-types
-class ErrorBoundary extends React.Component<{}, State> {
+class ErrorBoundary extends React.Component<React.PropsWithChildren, State> {
     state: State = {
         hasError: false,
     };
@@ -23,14 +21,14 @@ class ErrorBoundary extends React.Component<{}, State> {
 
     render() {
         return this.state.hasError ? (
-            <div css={tw`flex items-center justify-center w-full my-4`}>
-                <div css={tw`flex items-center bg-neutral-900 rounded p-3 text-red-500`}>
-                    <Icon icon={faExclamationTriangle} css={tw`h-4 w-auto mr-2`} />
-                    <p css={tw`text-sm text-neutral-100`}>
-                        An error was encountered by the application while rendering this view. Try refreshing the page.
-                    </p>
-                </div>
-            </div>
+            <section className='screen-feedback' role='alert'>
+                <TriangleAlert size={36} aria-hidden />
+                <h2>This view could not load</h2>
+                <p>Refresh the page to try again.</p>
+                <button className='action' onClick={() => window.location.reload()}>
+                    Refresh page
+                </button>
+            </section>
         ) : (
             this.props.children
         );

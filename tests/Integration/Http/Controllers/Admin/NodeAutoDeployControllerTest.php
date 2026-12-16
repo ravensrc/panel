@@ -1,13 +1,13 @@
 <?php
 
-namespace Pterodactyl\Tests\Integration\Http\Controllers\Admin;
+namespace ravensrc\Tests\Integration\Http\Controllers\Admin;
 
-use Pterodactyl\Models\Node;
-use Pterodactyl\Models\User;
-use Pterodactyl\Models\ApiKey;
-use Pterodactyl\Models\Location;
-use Pterodactyl\Services\Acl\Api\AdminAcl;
-use Pterodactyl\Tests\Integration\Http\HttpTestCase;
+use ravensrc\Models\Node;
+use ravensrc\Models\User;
+use ravensrc\Models\ApiKey;
+use ravensrc\Models\Location;
+use ravensrc\Services\Acl\Api\AdminAcl;
+use ravensrc\Tests\Integration\Http\HttpTestCase;
 
 class NodeAutoDeployControllerTest extends HttpTestCase
 {

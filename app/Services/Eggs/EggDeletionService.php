@@ -1,11 +1,11 @@
 <?php
 
-namespace Pterodactyl\Services\Eggs;
+namespace ravensrc\Services\Eggs;
 
-use Pterodactyl\Contracts\Repository\EggRepositoryInterface;
-use Pterodactyl\Exceptions\Service\Egg\HasChildrenException;
-use Pterodactyl\Exceptions\Service\HasActiveServersException;
-use Pterodactyl\Contracts\Repository\ServerRepositoryInterface;
+use ravensrc\Contracts\Repository\EggRepositoryInterface;
+use ravensrc\Exceptions\Service\Egg\HasChildrenException;
+use ravensrc\Exceptions\Service\HasActiveServersException;
+use ravensrc\Contracts\Repository\ServerRepositoryInterface;
 
 class EggDeletionService
 {

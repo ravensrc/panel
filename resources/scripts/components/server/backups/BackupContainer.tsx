@@ -1,3 +1,5 @@
+import { Archive as SectionIcon } from 'lucide-react';
+import ResourceIndex from '@/components/elements/ResourceIndex';
 import React, { useContext, useEffect, useState } from 'react';
 import Spinner from '@/components/elements/Spinner';
 import useFlash from '@/plugins/useFlash';
@@ -28,12 +30,35 @@ const BackupContainer = () => {
         clearAndAddHttpError({ error, key: 'backups' });
     }, [error]);
 
+    if (error && !isValidating && !backups)
+        return (
+            <ServerContentBlock title='Backups'>
+                <FlashMessageRender byKey='backups' />
+                <button className='action' onClick={() => window.location.reload()}>
+                    Retry
+                </button>
+            </ServerContentBlock>
+        );
     if (!backups || (error && isValidating)) {
         return <Spinner size={'large'} centered />;
     }
 
     return (
         <ServerContentBlock title={'Backups'}>
+            <div className='resource-intro'>
+                <SectionIcon size={22} />
+                <div>
+                    <h2>Recovery points</h2>
+                    <p>Backups preserve server files. Lock important recovery points to prevent accidental removal.</p>
+                </div>
+                <Can action={'backup.create'}>
+                    <div css={tw`sm:flex items-center justify-end`}>
+                        {backupLimit > 0 && backupLimit > backups.backupCount && (
+                            <CreateBackupButton css={tw`w-full sm:w-auto`} />
+                        )}
+                    </div>
+                </Can>
+            </div>
             <FlashMessageRender byKey={'backups'} css={tw`mb-4`} />
             <Pagination data={backups} onPageSelect={setPage}>
                 {({ items }) =>
@@ -41,36 +66,33 @@ const BackupContainer = () => {
                         // Don't show any error messages if the server has no backups and the user cannot
                         // create additional ones for the server.
                         !backupLimit ? null : (
-                            <p css={tw`text-center text-sm text-neutral-300`}>
+                            <p className='empty-state'>
                                 {page > 1
                                     ? "Looks like we've run out of backups to show you, try going back a page."
-                                    : 'It looks like there are no backups currently stored for this server.'}
+                                    : 'No recovery points saved yet.'}
                             </p>
                         )
                     ) : (
-                        items.map((backup, index) => (
-                            <BackupRow key={backup.uuid} backup={backup} css={index > 0 ? tw`mt-2` : undefined} />
-                        ))
+                        <ResourceIndex
+                            items={items}
+                            label='backups'
+                            describe={(b) => b.name}
+                            limit={backupLimit}
+                            count={backups.backupCount}
+                            detail={items.filter((b) => b.isLocked).length + ' locked on page'}
+                        >
+                            {(backup, index) => (
+                                <BackupRow key={backup.uuid} backup={backup} css={index > 0 ? tw`mt-2` : undefined} />
+                            )}
+                        </ResourceIndex>
                     )
                 }
             </Pagination>
             {backupLimit === 0 && (
-                <p css={tw`text-center text-sm text-neutral-300`}>
+                <p className='empty-state'>
                     Backups cannot be created for this server because the backup limit is set to 0.
                 </p>
             )}
-            <Can action={'backup.create'}>
-                <div css={tw`mt-6 sm:flex items-center justify-end`}>
-                    {backupLimit > 0 && backups.backupCount > 0 && (
-                        <p css={tw`text-sm text-neutral-300 mb-4 sm:mr-6 sm:mb-0`}>
-                            {backups.backupCount} of {backupLimit} backups have been created for this server.
-                        </p>
-                    )}
-                    {backupLimit > 0 && backupLimit > backups.backupCount && (
-                        <CreateBackupButton css={tw`w-full sm:w-auto`} />
-                    )}
-                </div>
-            </Can>
         </ServerContentBlock>
     );
 };

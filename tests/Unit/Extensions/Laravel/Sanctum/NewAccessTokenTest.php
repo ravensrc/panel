@@ -1,13 +1,13 @@
 <?php
 
-namespace Pterodactyl\Tests\Unit\Extensions\Laravel\Sanctum;
+namespace ravensrc\Tests\Unit\Extensions\Laravel\Sanctum;
 
-use Pterodactyl\Models\ApiKey;
-use Pterodactyl\Tests\TestCase;
+use ravensrc\Models\ApiKey;
+use ravensrc\Tests\TestCase;
 use Illuminate\Contracts\Support\Jsonable;
 use Illuminate\Contracts\Support\Arrayable;
+use ravensrc\Extensions\Laravel\Sanctum\NewAccessToken;
 use Laravel\Sanctum\NewAccessToken as SanctumAccessToken;
-use Pterodactyl\Extensions\Laravel\Sanctum\NewAccessToken;
 
 class NewAccessTokenTest extends TestCase
 {

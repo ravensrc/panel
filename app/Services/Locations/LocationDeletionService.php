@@ -1,11 +1,11 @@
 <?php
 
-namespace Pterodactyl\Services\Locations;
+namespace ravensrc\Services\Locations;
 
-use Pterodactyl\Models\Location;
-use Pterodactyl\Contracts\Repository\NodeRepositoryInterface;
-use Pterodactyl\Contracts\Repository\LocationRepositoryInterface;
-use Pterodactyl\Exceptions\Service\Location\HasActiveNodesException;
+use ravensrc\Models\Location;
+use ravensrc\Contracts\Repository\NodeRepositoryInterface;
+use ravensrc\Contracts\Repository\LocationRepositoryInterface;
+use ravensrc\Exceptions\Service\Location\HasActiveNodesException;
 
 class LocationDeletionService
 {

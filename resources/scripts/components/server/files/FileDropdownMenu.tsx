@@ -1,17 +1,17 @@
 import React, { memo, useRef, useState } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import Glyph from '@/components/elements/Icon';
 import {
-    faBoxOpen,
-    faCopy,
-    faEllipsisH,
-    faFileArchive,
-    faFileCode,
-    faFileDownload,
-    faLevelUpAlt,
-    faPencilAlt,
-    faTrashAlt,
-    IconDefinition,
-} from '@fortawesome/free-solid-svg-icons';
+    PackageOpenIcon,
+    CopyIcon,
+    EllipsisIcon,
+    FileArchiveIcon,
+    FileCodeIcon,
+    FileDownIcon,
+    CornerLeftUpIcon,
+    PencilIcon,
+    Trash2Icon,
+    LucideIcon,
+} from 'lucide-react';
 import RenameFileModal from '@/components/server/files/RenameFileModal';
 import { ServerContext } from '@/state/server';
 import { join } from 'pathe';
@@ -35,21 +35,21 @@ import { Dialog } from '@/components/elements/dialog';
 
 type ModalType = 'rename' | 'move' | 'chmod';
 
-const StyledRow = styled.div<{ $danger?: boolean }>`
-    ${tw`p-2 flex items-center rounded`};
+const StyledRow = styled.button<{ $danger?: boolean }>`
+    ${tw`p-2 flex w-full items-center rounded`};
     ${(props) =>
-        props.$danger ? tw`hover:bg-red-100 hover:text-red-700` : tw`hover:bg-neutral-100 hover:text-neutral-700`};
+        props.$danger ? tw`hover:bg-red-100 hover:text-red-700` : tw`hover:bg-neutral-600 hover:text-neutral-100`};
 `;
 
-interface RowProps extends React.HTMLAttributes<HTMLDivElement> {
-    icon: IconDefinition;
+interface RowProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+    icon: LucideIcon;
     title: string;
     $danger?: boolean;
 }
 
 const Row = ({ icon, title, ...props }: RowProps) => (
-    <StyledRow {...props}>
-        <FontAwesomeIcon icon={icon} css={tw`text-xs`} fixedWidth />
+    <StyledRow type='button' {...props}>
+        <Glyph icon={icon} css={tw`text-xs`} />
         <span css={tw`ml-2`}>{title}</span>
     </StyledRow>
 );
@@ -65,7 +65,7 @@ const FileDropdownMenu = ({ file }: { file: FileObject }) => {
     const { clearAndAddHttpError, clearFlashes } = useFlash();
     const directory = ServerContext.useStoreState((state) => state.files.directory);
 
-    useEventListener(`pterodactyl:files:ctx:${file.key}`, (e: CustomEvent) => {
+    useEventListener(`ravensrc:files:ctx:${file.key}`, (e: CustomEvent) => {
         if (onClickRef.current) {
             onClickRef.current.triggerMenu(e.detail);
         }
@@ -142,8 +142,16 @@ const FileDropdownMenu = ({ file }: { file: FileObject }) => {
             <DropdownMenu
                 ref={onClickRef}
                 renderToggle={(onClick) => (
-                    <div css={tw`px-4 py-2 hover:text-white`} onClick={onClick}>
-                        <FontAwesomeIcon icon={faEllipsisH} />
+                    <>
+                        {' '}
+                        <button
+                            type='button'
+                            aria-label={`Actions for ${file.name}`}
+                            css={tw`px-4 py-2 hover:text-neutral-100`}
+                            onClick={onClick}
+                        >
+                            <Glyph icon={EllipsisIcon} />
+                        </button>
                         {modal ? (
                             modal === 'chmod' ? (
                                 <ChmodFileModal
@@ -163,31 +171,31 @@ const FileDropdownMenu = ({ file }: { file: FileObject }) => {
                             )
                         ) : null}
                         <SpinnerOverlay visible={showSpinner} fixed size={'large'} />
-                    </div>
+                    </>
                 )}
             >
                 <Can action={'file.update'}>
-                    <Row onClick={() => setModal('rename')} icon={faPencilAlt} title={'Rename'} />
-                    <Row onClick={() => setModal('move')} icon={faLevelUpAlt} title={'Move'} />
-                    <Row onClick={() => setModal('chmod')} icon={faFileCode} title={'Permissions'} />
+                    <Row onClick={() => setModal('rename')} icon={PencilIcon} title={'Rename'} />
+                    <Row onClick={() => setModal('move')} icon={CornerLeftUpIcon} title={'Move'} />
+                    <Row onClick={() => setModal('chmod')} icon={FileCodeIcon} title={'Permissions'} />
                 </Can>
                 {file.isFile && (
                     <Can action={'file.create'}>
-                        <Row onClick={doCopy} icon={faCopy} title={'Copy'} />
+                        <Row onClick={doCopy} icon={CopyIcon} title={'Copy'} />
                     </Can>
                 )}
                 {file.isArchiveType() ? (
                     <Can action={'file.create'}>
-                        <Row onClick={doUnarchive} icon={faBoxOpen} title={'Unarchive'} />
+                        <Row onClick={doUnarchive} icon={PackageOpenIcon} title={'Unarchive'} />
                     </Can>
                 ) : (
                     <Can action={'file.archive'}>
-                        <Row onClick={doArchive} icon={faFileArchive} title={'Archive'} />
+                        <Row onClick={doArchive} icon={FileArchiveIcon} title={'Archive'} />
                     </Can>
                 )}
-                {file.isFile && <Row onClick={doDownload} icon={faFileDownload} title={'Download'} />}
+                {file.isFile && <Row onClick={doDownload} icon={FileDownIcon} title={'Download'} />}
                 <Can action={'file.delete'}>
-                    <Row onClick={() => setShowConfirmation(true)} icon={faTrashAlt} title={'Delete'} $danger />
+                    <Row onClick={() => setShowConfirmation(true)} icon={Trash2Icon} title={'Delete'} $danger />
                 </Can>
             </DropdownMenu>
         </>

@@ -1,14 +1,39 @@
 <?php
 
-namespace Pterodactyl\Tests\Integration\Api\Client\Server\Startup;
+namespace ravensrc\Tests\Integration\Api\Client\Server\Startup;
 
-use Pterodactyl\Models\User;
-use Pterodactyl\Models\Permission;
-use Pterodactyl\Models\EggVariable;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
+use ravensrc\Models\User;
+use ravensrc\Models\Permission;
+use ravensrc\Models\EggVariable;
+use ravensrc\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
 class GetStartupAndVariablesTest extends ClientApiIntegrationTestCase
 {
+    public function testCommandAndImagePermissions(): void
+    {
+        foreach ([[Permission::ACTION_STARTUP_READ], [Permission::ACTION_STARTUP_COMMAND, Permission::ACTION_STARTUP_DOCKER_IMAGE], []] as $permissions) {
+            [$user, $server] = $this->generateTestAccount($permissions);
+            $base = $this->link($server);
+            $this->actingAs($user);
+            $images = array_values($server->egg->docker_images);
+            $server->forceFill(['image' => $images[0]])->saveOrFail();
+            $url = $base . '/startup/command';
+            $image = $base . '/settings/docker-image';
+            $custom = ['reset' => false, 'command' => 'java -version'];
+            if (count($permissions) === 1) {
+                $this->putJson($url, $custom)->assertForbidden();
+                $this->putJson($image, ['docker_image' => $images[0]])->assertForbidden();
+                continue;
+            }
+            $this->putJson($url, $custom)->assertOk();
+            $this->assertSame($custom['command'], $server->refresh()->startup);
+            $this->putJson($url, ['reset' => true])->assertOk();
+            $this->assertSame($server->egg->startup, $server->refresh()->startup);
+            $this->putJson($image, ['docker_image' => 'example.invalid/unlisted'])->assertUnprocessable();
+            $this->putJson($image, ['docker_image' => $images[0]])->assertNoContent();
+        }
+    }
+
     /**
      * Test that the startup command and variables are returned for a server, but only the variables
      * that can be viewed by a user (e.g. user_viewable=true).
@@ -16,7 +41,7 @@ class GetStartupAndVariablesTest extends ClientApiIntegrationTestCase
     #[\PHPUnit\Framework\Attributes\DataProvider('permissionsDataProvider')]
     public function testStartupVariablesAreReturnedForServer(array $permissions)
     {
-        /** @var \Pterodactyl\Models\Server $server */
+        /** @var \ravensrc\Models\Server $server */
         [$user, $server] = $this->generateTestAccount($permissions);
 
         $egg = $this->cloneEggAndVariables($server->egg);

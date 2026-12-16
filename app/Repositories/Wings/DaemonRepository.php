@@ -1,11 +1,11 @@
 <?php
 
-namespace Pterodactyl\Repositories\Wings;
+namespace ravensrc\Repositories\Wings;
 
 use GuzzleHttp\Client;
-use Pterodactyl\Models\Node;
+use ravensrc\Models\Node;
+use ravensrc\Models\Server;
 use Webmozart\Assert\Assert;
-use Pterodactyl\Models\Server;
 use Illuminate\Contracts\Foundation\Application;
 
 abstract class DaemonRepository
@@ -23,6 +23,8 @@ abstract class DaemonRepository
 
     /**
      * Set the server model this request is stemming from.
+     *
+     * @return $this
      */
     public function setServer(Server $server): self
     {
@@ -35,6 +37,8 @@ abstract class DaemonRepository
 
     /**
      * Set the node model this request is stemming from.
+     *
+     * @return $this
      */
     public function setNode(Node $node): self
     {
@@ -53,8 +57,8 @@ abstract class DaemonRepository
         return new Client([
             'verify' => $this->app->environment('production'),
             'base_uri' => $this->node->getConnectionAddress(),
-            'timeout' => config('pterodactyl.guzzle.timeout'),
-            'connect_timeout' => config('pterodactyl.guzzle.connect_timeout'),
+            'timeout' => config('ravensrc.guzzle.timeout'),
+            'connect_timeout' => config('ravensrc.guzzle.connect_timeout'),
             'headers' => array_merge($headers, [
                 'Authorization' => 'Bearer ' . $this->node->getDecryptedKey(),
                 'Accept' => 'application/json',

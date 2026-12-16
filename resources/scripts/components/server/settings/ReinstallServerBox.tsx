@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { ServerContext } from '@/state/server';
-import TitledGreyBox from '@/components/elements/TitledGreyBox';
 import reinstallServer from '@/api/server/reinstallServer';
 import { Actions, useStoreActions } from 'easy-peasy';
 import { ApplicationStore } from '@/state';
@@ -39,17 +38,17 @@ export default () => {
 
     if (skipScripts) {
         return (
-            <TitledGreyBox title={'Reinstall Server'}>
+            <div className='settings-editor relative'>
                 <p css={tw`text-sm`}>
                     Reinstalling this server has been disabled because it is configured to skip its egg&apos;s install
                     script. If you would like to reinstall this server, contact a server administrator.
                 </p>
-            </TitledGreyBox>
+            </div>
         );
     }
 
     return (
-        <TitledGreyBox title={'Reinstall Server'} css={tw`relative`}>
+        <div className='settings-editor relative'>
             <Dialog.Confirm
                 open={modalVisible}
                 title={'Confirm server reinstallation'}
@@ -73,6 +72,6 @@ export default () => {
                     Reinstall Server
                 </Button.Danger>
             </div>
-        </TitledGreyBox>
+        </div>
     );
 };

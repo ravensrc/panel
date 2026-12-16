@@ -1,6 +1,6 @@
 <?php
 
-namespace Pterodactyl\Services\Activity;
+namespace ravensrc\Services\Activity;
 
 use Ramsey\Uuid\Uuid;
 

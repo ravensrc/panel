@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Exceptions\Service\Server;
+namespace ravensrc\Exceptions\Service\Server;
 
-use Pterodactyl\Exceptions\PterodactylException;
+use ravensrc\Exceptions\ravensrcException;
 
-class RequiredVariableMissingException extends PterodactylException
+class RequiredVariableMissingException extends ravensrcException
 {
 }

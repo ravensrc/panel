@@ -4,6 +4,7 @@ import { rawDataToServerEggVariable } from '@/api/transformers';
 import { ServerEggVariable } from '@/api/server/types';
 
 interface Response {
+    rawCommand?: string;
     invocation: string;
     variables: ServerEggVariable[];
     dockerImages: Record<string, string>;
@@ -19,6 +20,7 @@ export default (uuid: string, initialData?: Response | null, config?: ConfigInte
 
             return {
                 variables,
+                rawCommand: data.meta.raw_startup_command,
                 invocation: data.meta.startup_command,
                 dockerImages: data.meta.docker_images || {},
             };

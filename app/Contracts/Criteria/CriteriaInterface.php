@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Contracts\Criteria;
+namespace ravensrc\Contracts\Criteria;
 
+use ravensrc\Repositories\Repository;
 use Illuminate\Database\Eloquent\Model;
-use Pterodactyl\Repositories\Repository;
 
 interface CriteriaInterface
 {

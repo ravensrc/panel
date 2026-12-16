@@ -1,14 +1,14 @@
 <?php
 
-namespace Pterodactyl\Services\Servers;
+namespace ravensrc\Services\Servers;
 
+use ravensrc\Models\Egg;
+use ravensrc\Models\User;
 use Illuminate\Support\Arr;
-use Pterodactyl\Models\Egg;
-use Pterodactyl\Models\User;
-use Pterodactyl\Models\Server;
-use Pterodactyl\Models\ServerVariable;
+use ravensrc\Models\Server;
+use ravensrc\Models\ServerVariable;
+use ravensrc\Traits\Services\HasUserLevels;
 use Illuminate\Database\ConnectionInterface;
-use Pterodactyl\Traits\Services\HasUserLevels;
 
 class StartupModificationService
 {

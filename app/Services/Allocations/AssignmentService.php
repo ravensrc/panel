@@ -1,16 +1,16 @@
 <?php
 
-namespace Pterodactyl\Services\Allocations;
+namespace ravensrc\Services\Allocations;
 
 use IPTools\Network;
-use Pterodactyl\Models\Node;
+use ravensrc\Models\Node;
+use ravensrc\Exceptions\DisplayException;
 use Illuminate\Database\ConnectionInterface;
-use Pterodactyl\Exceptions\DisplayException;
-use Pterodactyl\Contracts\Repository\AllocationRepositoryInterface;
-use Pterodactyl\Exceptions\Service\Allocation\CidrOutOfRangeException;
-use Pterodactyl\Exceptions\Service\Allocation\PortOutOfRangeException;
-use Pterodactyl\Exceptions\Service\Allocation\InvalidPortMappingException;
-use Pterodactyl\Exceptions\Service\Allocation\TooManyPortsInRangeException;
+use ravensrc\Contracts\Repository\AllocationRepositoryInterface;
+use ravensrc\Exceptions\Service\Allocation\CidrOutOfRangeException;
+use ravensrc\Exceptions\Service\Allocation\PortOutOfRangeException;
+use ravensrc\Exceptions\Service\Allocation\InvalidPortMappingException;
+use ravensrc\Exceptions\Service\Allocation\TooManyPortsInRangeException;
 
 class AssignmentService
 {

@@ -1,18 +1,17 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Admin\Servers;
+namespace ravensrc\Http\Controllers\Admin\Servers;
 
+use ravensrc\Models\Egg;
 use Illuminate\View\View;
-use Pterodactyl\Models\Nest;
-use Pterodactyl\Models\Node;
-use Pterodactyl\Models\Location;
+use ravensrc\Models\Node;
+use ravensrc\Models\Location;
 use Illuminate\Http\RedirectResponse;
 use Prologue\Alerts\AlertsMessageBag;
-use Pterodactyl\Http\Controllers\Controller;
-use Pterodactyl\Repositories\Eloquent\NestRepository;
-use Pterodactyl\Repositories\Eloquent\NodeRepository;
-use Pterodactyl\Http\Requests\Admin\ServerFormRequest;
-use Pterodactyl\Services\Servers\ServerCreationService;
+use ravensrc\Http\Controllers\Controller;
+use ravensrc\Repositories\Eloquent\NodeRepository;
+use ravensrc\Http\Requests\Admin\ServerFormRequest;
+use ravensrc\Services\Servers\ServerCreationService;
 
 class CreateServerController extends Controller
 {
@@ -21,7 +20,6 @@ class CreateServerController extends Controller
      */
     public function __construct(
         private AlertsMessageBag $alert,
-        private NestRepository $nestRepository,
         private NodeRepository $nodeRepository,
         private ServerCreationService $creationService,
     ) {
@@ -30,7 +28,7 @@ class CreateServerController extends Controller
     /**
      * Displays the create server page.
      *
-     * @throws \Pterodactyl\Exceptions\Repository\RecordNotFoundException
+     * @throws \ravensrc\Exceptions\Repository\RecordNotFoundException
      */
     public function index(): View|RedirectResponse
     {
@@ -41,20 +39,16 @@ class CreateServerController extends Controller
             return redirect()->route('admin.nodes');
         }
 
-        $nests = $this->nestRepository->getWithEggs();
+        $eggs = Egg::with('variables')->orderBy('name')->get()->keyBy('id');
 
         \JavaScript::put([
             'nodeData' => $this->nodeRepository->getNodesForServerCreation(),
-            'nests' => $nests->map(function (Nest $item) {
-                return array_merge($item->toArray(), [
-                    'eggs' => $item->eggs->keyBy('id')->toArray(),
-                ]);
-            })->keyBy('id'),
+            'eggs' => $eggs,
         ]);
 
         return view('admin.servers.new', [
             'locations' => Location::all(),
-            'nests' => $nests,
+            'eggs' => $eggs,
         ]);
     }
 
@@ -62,9 +56,9 @@ class CreateServerController extends Controller
      * Create a new server on the remote system.
      *
      * @throws \Illuminate\Validation\ValidationException
-     * @throws \Pterodactyl\Exceptions\DisplayException
-     * @throws \Pterodactyl\Exceptions\Service\Deployment\NoViableAllocationException
-     * @throws \Pterodactyl\Exceptions\Service\Deployment\NoViableNodeException
+     * @throws \ravensrc\Exceptions\DisplayException
+     * @throws \ravensrc\Exceptions\Service\Deployment\NoViableAllocationException
+     * @throws \ravensrc\Exceptions\Service\Deployment\NoViableNodeException
      * @throws \Throwable
      */
     public function store(ServerFormRequest $request): RedirectResponse

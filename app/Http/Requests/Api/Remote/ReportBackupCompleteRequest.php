@@ -1,6 +1,6 @@
 <?php
 
-namespace Pterodactyl\Http\Requests\Api\Remote;
+namespace ravensrc\Http\Requests\Api\Remote;
 
 use Illuminate\Foundation\Http\FormRequest;
 

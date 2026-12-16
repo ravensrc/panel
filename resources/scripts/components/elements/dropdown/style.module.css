@@ -23,7 +23,8 @@
   }
 
   & .items_container {
-    @apply absolute right-0 mt-2 origin-top-right bg-neutral-900 rounded z-10;
+    @apply absolute right-0 mt-2 origin-top-right bg-neutral-700 rounded-lg z-10;
+    border:1px solid var(--line);box-shadow:var(--shadow);
   }
 }
 
@@ -35,10 +36,10 @@
   }
 
   &:hover, &:focus {
-    @apply bg-blue-500 text-blue-50;
+    @apply bg-neutral-600 text-neutral-100;
 
     & svg {
-      @apply text-blue-50;
+      @apply text-neutral-100;
     }
   }
 

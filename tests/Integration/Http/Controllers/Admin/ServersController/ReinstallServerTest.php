@@ -1,11 +1,11 @@
 <?php
 
-namespace Pterodactyl\Tests\Integration\Http\Controllers\Admin\ServersController;
+namespace ravensrc\Tests\Integration\Http\Controllers\Admin\ServersController;
 
-use Pterodactyl\Models\User;
-use Pterodactyl\Models\Server;
-use Pterodactyl\Tests\Integration\Http\HttpTestCase;
-use Pterodactyl\Repositories\Wings\DaemonServerRepository;
+use ravensrc\Models\User;
+use ravensrc\Models\Server;
+use ravensrc\Tests\Integration\Http\HttpTestCase;
+use ravensrc\Repositories\Wings\DaemonServerRepository;
 
 class ReinstallServerTest extends HttpTestCase
 {

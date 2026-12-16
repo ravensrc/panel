@@ -1,5 +1,5 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFileAlt, faFileArchive, faFileImport, faFolder } from '@fortawesome/free-solid-svg-icons';
+import Glyph from '@/components/elements/Icon';
+import { FileTextIcon, FileArchiveIcon, FileInputIcon, FolderIcon } from 'lucide-react';
 import { encodePathSegments } from '@/helpers';
 import { differenceInHours, format, formatDistanceToNow } from 'date-fns';
 import React, { memo } from 'react';
@@ -15,7 +15,7 @@ import { join } from 'pathe';
 import { bytesToString } from '@/lib/formatters';
 import styles from './style.module.css';
 
-const Clickable: React.FC<{ file: FileObject }> = memo(({ file, children }) => {
+const Clickable: React.FC<{ file: FileObject; children?: React.ReactNode }> = memo(({ file, children }) => {
     const [canRead] = usePermissions(['file.read']);
     const [canReadContents] = usePermissions(['file.read-content']);
     const directory = ServerContext.useStoreState((state) => state.files.directory);
@@ -40,18 +40,18 @@ const FileObjectRow = ({ file }: { file: FileObject }) => (
         key={file.name}
         onContextMenu={(e) => {
             e.preventDefault();
-            window.dispatchEvent(new CustomEvent(`pterodactyl:files:ctx:${file.key}`, { detail: e.clientX }));
+            window.dispatchEvent(new CustomEvent(`ravensrc:files:ctx:${file.key}`, { detail: e.clientX }));
         }}
     >
         <SelectFileCheckbox name={file.name} />
         <Clickable file={file}>
             <div css={tw`flex-none text-neutral-400 ml-6 mr-4 text-lg pl-3`}>
                 {file.isFile ? (
-                    <FontAwesomeIcon
-                        icon={file.isSymlink ? faFileImport : file.isArchiveType() ? faFileArchive : faFileAlt}
+                    <Glyph
+                        icon={file.isSymlink ? FileInputIcon : file.isArchiveType() ? FileArchiveIcon : FileTextIcon}
                     />
                 ) : (
-                    <FontAwesomeIcon icon={faFolder} />
+                    <Glyph icon={FolderIcon} />
                 )}
             </div>
             <div css={tw`flex-1 truncate`}>{file.name}</div>

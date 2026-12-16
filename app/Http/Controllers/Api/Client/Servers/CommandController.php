@@ -1,16 +1,16 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Api\Client\Servers;
+namespace ravensrc\Http\Controllers\Api\Client\Servers;
 
+use ravensrc\Models\Server;
 use Illuminate\Http\Response;
-use Pterodactyl\Models\Server;
-use Pterodactyl\Facades\Activity;
+use ravensrc\Facades\Activity;
 use GuzzleHttp\Exception\BadResponseException;
+use ravensrc\Repositories\Wings\DaemonCommandRepository;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Pterodactyl\Repositories\Wings\DaemonCommandRepository;
-use Pterodactyl\Http\Controllers\Api\Client\ClientApiController;
-use Pterodactyl\Http\Requests\Api\Client\Servers\SendCommandRequest;
-use Pterodactyl\Exceptions\Http\Connection\DaemonConnectionException;
+use ravensrc\Http\Controllers\Api\Client\ClientApiController;
+use ravensrc\Http\Requests\Api\Client\Servers\SendCommandRequest;
+use ravensrc\Exceptions\Http\Connection\DaemonConnectionException;
 
 class CommandController extends ClientApiController
 {
@@ -43,7 +43,7 @@ class CommandController extends ClientApiController
             throw $exception;
         }
 
-        Activity::event('server:console.command')->property('command', $request->input('command'))->log();
+        Activity::event('server:console.command')->log();
 
         return $this->returnNoContent();
     }

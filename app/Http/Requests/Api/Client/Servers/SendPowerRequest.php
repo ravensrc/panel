@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Http\Requests\Api\Client\Servers;
+namespace ravensrc\Http\Requests\Api\Client\Servers;
 
-use Pterodactyl\Models\Task;
-use Pterodactyl\Http\Requests\Api\Client\ClientApiRequest;
+use ravensrc\Models\Task;
+use ravensrc\Http\Requests\Api\Client\ClientApiRequest;
 
 class SendPowerRequest extends ClientApiRequest
 {

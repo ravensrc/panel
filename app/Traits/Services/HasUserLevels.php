@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Traits\Services;
+namespace ravensrc\Traits\Services;
 
-use Pterodactyl\Models\User;
+use ravensrc\Models\User;
 
 trait HasUserLevels
 {

@@ -36,12 +36,16 @@ export default () => {
         return null;
     }
 
-    const submit = (values: Values, { setSubmitting }: FormikHelpers<Values>) => {
+    const submit = (values: Values, { setSubmitting, resetForm }: FormikHelpers<Values>) => {
         clearFlashes('account:password');
         updateAccountPassword({ ...values })
             .then(() => {
-                // @ts-expect-error this is valid
-                window.location = '/auth/login';
+                resetForm();
+                addFlash({
+                    key: 'account:password',
+                    type: 'success',
+                    message: 'Password changed. Sign in again on other devices.',
+                });
             })
             .catch((error) =>
                 addFlash({

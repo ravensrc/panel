@@ -1,17 +1,17 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Api\Client;
+namespace ravensrc\Http\Controllers\Api\Client;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use ravensrc\Facades\Activity;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Http\JsonResponse;
-use Pterodactyl\Facades\Activity;
 use Illuminate\Support\Facades\RateLimiter;
-use Pterodactyl\Services\Users\UserUpdateService;
-use Pterodactyl\Transformers\Api\Client\AccountTransformer;
-use Pterodactyl\Http\Requests\Api\Client\Account\UpdateEmailRequest;
-use Pterodactyl\Http\Requests\Api\Client\Account\UpdatePasswordRequest;
+use ravensrc\Services\Users\UserUpdateService;
+use ravensrc\Transformers\Api\Client\AccountTransformer;
+use ravensrc\Http\Requests\Api\Client\Account\UpdateEmailRequest;
+use ravensrc\Http\Requests\Api\Client\Account\UpdatePasswordRequest;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
 class AccountController extends ClientApiController
@@ -83,8 +83,12 @@ class AccountController extends ClientApiController
         $guard->setUser($user);
 
         // This method doesn't exist in the stateless Sanctum world.
-        if (method_exists($guard, 'logoutOtherDevices')) { // @phpstan-ignore function.alreadyNarrowedType
+        if (method_exists($guard, 'logoutOtherDevices')) {
             $guard->logoutOtherDevices($request->input('password'));
+        }
+
+        if ($request->hasSession() && ($key = $request->session()->get(\ravensrc\Services\BrowserSessions::KEY))) {
+            \Illuminate\Support\Facades\DB::table('browser_sessions')->where('user_id', $user->id)->where('binding', $key)->update(['password_stamp' => \ravensrc\Services\BrowserSessions::stamp($user->refresh())]);
         }
 
         return new JsonResponse([], Response::HTTP_NO_CONTENT);

@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Transformers\Api\Client;
+namespace ravensrc\Transformers\Api\Client;
 
-use Pterodactyl\Models\Allocation;
+use ravensrc\Models\Allocation;
 
 class AllocationTransformer extends BaseClientTransformer
 {

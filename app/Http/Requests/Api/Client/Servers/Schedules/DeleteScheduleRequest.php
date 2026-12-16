@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Http\Requests\Api\Client\Servers\Schedules;
+namespace ravensrc\Http\Requests\Api\Client\Servers\Schedules;
 
-use Pterodactyl\Models\Permission;
+use ravensrc\Models\Permission;
 
 class DeleteScheduleRequest extends ViewScheduleRequest
 {

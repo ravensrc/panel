@@ -1,16 +1,16 @@
 <?php
 
-namespace Pterodactyl\Transformers\Api\Application;
+namespace ravensrc\Transformers\Api\Application;
 
+use ravensrc\Models\Egg;
+use ravensrc\Models\Nest;
 use Illuminate\Support\Arr;
-use Pterodactyl\Models\Egg;
-use Pterodactyl\Models\Nest;
-use Pterodactyl\Models\Server;
+use ravensrc\Models\Server;
+use ravensrc\Models\EggVariable;
 use League\Fractal\Resource\Item;
-use Pterodactyl\Models\EggVariable;
 use League\Fractal\Resource\Collection;
+use ravensrc\Services\Acl\Api\AdminAcl;
 use League\Fractal\Resource\NullResource;
-use Pterodactyl\Services\Acl\Api\AdminAcl;
 
 class EggTransformer extends BaseTransformer
 {
@@ -51,6 +51,7 @@ class EggTransformer extends BaseTransformer
             'uuid' => $model->uuid,
             'name' => $model->name,
             'nest' => $model->nest_id,
+            'category' => $model->category, 'artwork' => $model->artworkKey(), 'icon' => $model->icon,
             'author' => $model->author,
             'description' => $model->description,
             // "docker_image" is deprecated, but left here to avoid breaking too many things at once
@@ -82,10 +83,13 @@ class EggTransformer extends BaseTransformer
     /**
      * Include the Nest relationship for the given Egg in the transformation.
      *
-     * @throws \Pterodactyl\Exceptions\Transformer\InvalidTransformerLevelException
+     * @throws \ravensrc\Exceptions\Transformer\InvalidTransformerLevelException
      */
     public function includeNest(Egg $model): Item|NullResource
     {
+        if (!$model->nest_id) {
+            return $this->null();
+        }
         if (!$this->authorize(AdminAcl::RESOURCE_NESTS)) {
             return $this->null();
         }
@@ -98,7 +102,7 @@ class EggTransformer extends BaseTransformer
     /**
      * Include the Servers relationship for the given Egg in the transformation.
      *
-     * @throws \Pterodactyl\Exceptions\Transformer\InvalidTransformerLevelException
+     * @throws \ravensrc\Exceptions\Transformer\InvalidTransformerLevelException
      */
     public function includeServers(Egg $model): Collection|NullResource
     {
@@ -158,7 +162,7 @@ class EggTransformer extends BaseTransformer
     /**
      * Include the variables that are defined for this Egg.
      *
-     * @throws \Pterodactyl\Exceptions\Transformer\InvalidTransformerLevelException
+     * @throws \ravensrc\Exceptions\Transformer\InvalidTransformerLevelException
      */
     public function includeVariables(Egg $model): Collection|NullResource
     {

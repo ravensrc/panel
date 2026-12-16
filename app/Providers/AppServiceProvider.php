@@ -1,16 +1,16 @@
 <?php
 
-namespace Pterodactyl\Providers;
+namespace ravensrc\Providers;
 
-use Pterodactyl\Models;
+use ravensrc\Models;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Cache;
+use ravensrc\Extensions\Themes\Theme;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
-use Pterodactyl\Extensions\Themes\Theme;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 class AppServiceProvider extends ServiceProvider
@@ -20,10 +20,26 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Support\Facades\Queue::looping(function () {
+            static $last = 0;
+            if (time() - $last > 30) {
+                Cache::put('raven:worker', $last = time(), 86400);
+            }
+        });
+        foreach ([Models\User::class, Models\Server::class, Models\Egg::class,
+            Models\Node::class, Models\Location::class, Models\ApiKey::class,
+            Models\Setting::class, Models\Backup::class, Models\DatabaseHost::class] as $resource) {
+            $resource::observe(\ravensrc\Observers\WorkspaceObserver::class);
+        }
+
+        if (!config('ravensrc.assets.use_hash')) {
+            \Illuminate\Support\Facades\Vite::useIntegrityKey(false);
+        }
+
+        View::composer('templates.wrapper', \ravensrc\Http\ViewComposers\AssetComposer::class);
         Schema::defaultStringLength(191);
 
-        View::share('appVersion', $this->versionData()['version'] ?? 'undefined');
-        View::share('appIsGit', $this->versionData()['is_git'] ?? false);
+        View::share('appVersion', config('app.version'));
 
         Paginator::useBootstrap();
 
@@ -31,12 +47,15 @@ class AppServiceProvider extends ServiceProvider
         // this should just work with the proxy logic, but there are a lot of cases where it
         // doesn't, and it triggers a lot of support requests, so lets just head it off here.
         //
-        // @see https://github.com/pterodactyl/panel/issues/3623
         if (Str::startsWith(config('app.url') ?? '', 'https://')) {
             URL::forceScheme('https');
         }
 
         Relation::enforceMorphMap([
+            'node' => Models\Node::class,
+            'location' => Models\Location::class,
+            'database_host' => Models\DatabaseHost::class,
+            'setting' => Models\Setting::class,
             'allocation' => Models\Allocation::class,
             'api_key' => Models\ApiKey::class,
             'backup' => Models\Backup::class,
@@ -56,42 +75,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        \Laravel\Passkeys\Passkeys::ignoreRoutes();
+        \Laravel\Passkeys\Passkeys::useUserModel(Models\User::class);
+
         // Only load the settings service provider if the environment
         // is configured to allow it.
-        if (!config('pterodactyl.load_environment_only', false) && $this->app->environment() !== 'testing') {
+        $installing = $this->app->runningInConsole() && (!config('app.key') || $this->app->environment('testing'));
+        if (!$installing && !config('ravensrc.load_environment_only', false)) {
             $this->app->register(SettingsServiceProvider::class);
         }
 
         $this->app->singleton('extensions.themes', function () {
             return new Theme();
-        });
-    }
-
-    /**
-     * Return version information for the footer.
-     */
-    protected function versionData(): array
-    {
-        return Cache::remember('git-version', 5, function () {
-            if (file_exists(base_path('.git/HEAD'))) {
-                $head = explode(' ', file_get_contents(base_path('.git/HEAD')));
-
-                if (array_key_exists(1, $head)) {
-                    $path = base_path('.git/' . trim($head[1]));
-                }
-            }
-
-            if (isset($path) && file_exists($path)) {
-                return [
-                    'version' => substr(file_get_contents($path), 0, 8),
-                    'is_git' => true,
-                ];
-            }
-
-            return [
-                'version' => config('app.version'),
-                'is_git' => false,
-            ];
         });
     }
 }

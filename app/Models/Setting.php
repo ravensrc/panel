@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Models;
+namespace ravensrc\Models;
 
 /**
- * Pterodactyl\Models\Setting.
+ * ravensrc\Models\Setting.
  *
  * @property int $id
  * @property string $key

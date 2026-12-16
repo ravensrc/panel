@@ -1,11 +1,11 @@
 <?php
 
-namespace Pterodactyl\Tests\Integration\Api\Application\Nodes;
+namespace ravensrc\Tests\Integration\Api\Application\Nodes;
 
-use Pterodactyl\Models\Node;
-use Pterodactyl\Models\Location;
-use Pterodactyl\Services\Acl\Api\AdminAcl;
-use Pterodactyl\Tests\Integration\Api\Application\ApplicationApiIntegrationTestCase;
+use ravensrc\Models\Node;
+use ravensrc\Models\Location;
+use ravensrc\Services\Acl\Api\AdminAcl;
+use ravensrc\Tests\Integration\Api\Application\ApplicationApiIntegrationTestCase;
 
 class NodeConfigurationControllerTest extends ApplicationApiIntegrationTestCase
 {

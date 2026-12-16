@@ -1,28 +1,28 @@
 <?php
 
-namespace Pterodactyl\Console\Commands;
+namespace ravensrc\Console\Commands;
 
+use ravensrc\Console\Kernel;
 use Illuminate\Console\Command;
-use Pterodactyl\Console\Kernel;
 use Symfony\Component\Process\Process;
 use Symfony\Component\Console\Helper\ProgressBar;
 
 class UpgradeCommand extends Command
 {
-    protected const DEFAULT_URL = 'https://github.com/pterodactyl/panel/releases/%s/panel.tar.gz';
+    protected const DEFAULT_URL = 'https://github.com/RavenSRC/Panel/releases/%s/panel.tar.gz';
 
     protected $signature = 'p:upgrade
-        {--user= : The user that PHP runs under. All files will be owned by this user.}
-        {--group= : The group that PHP runs under. All files will be owned by this group.}
+        {--user= : The user that PHP runs under. Writable directories will be owned by this user.}
+        {--group= : The group that PHP runs under. Writable directories will be owned by this group.}
         {--url= : The specific archive to download.}
-        {--release= : A specific Pterodactyl version to download from GitHub. Leave blank to use latest.}
+        {--release= : A specific RavenSRC Panel version to download from GitHub. Leave blank to use latest.}
         {--skip-download : If set no archive will be downloaded.}';
 
-    protected $description = 'Downloads a new archive for Pterodactyl from GitHub and then executes the normal upgrade commands.';
+    protected $description = 'Downloads a new archive for RavenSRC Panel from GitHub and then executes the normal upgrade commands.';
 
     /**
      * Executes an upgrade command which will run through all of our standard
-     * commands for Pterodactyl and enable users to basically just download
+     * commands for RavenSRC Panel and enable users to basically just download
      * the archive and execute this and be done.
      *
      * This places the application in maintenance mode as well while the commands
@@ -35,16 +35,22 @@ class UpgradeCommand extends Command
         $skipDownload = $this->option('skip-download');
         if (!$skipDownload) {
             $this->output->warning('This command does not verify the integrity of downloaded assets. Please ensure that you trust the download source before continuing. If you do not wish to download an archive, please indicate that using the --skip-download flag, or answering "no" to the question below.');
-            $this->output->comment('Download Source (set with --url=):');
-            $this->line($this->getUrl());
+            try {
+                $url = $this->getUrl();
+            } catch (\InvalidArgumentException $exception) {
+                $this->error($exception->getMessage());
+
+                return self::INVALID;
+            }
+            $this->line('Download host: ' . parse_url($url, PHP_URL_HOST));
         }
 
         if (version_compare(PHP_VERSION, '8.2.0', '<')) {
             $this->error('Cannot execute self-upgrade process. The minimum required PHP version required is 8.2.0, you have [' . PHP_VERSION . '].');
         }
 
-        $user = 'www-data';
-        $group = 'www-data';
+        $user = $this->option('user') ?? 'www-data';
+        $group = $this->option('group') ?? 'www-data';
         if ($this->input->isInteractive()) {
             if (!$skipDownload) {
                 $skipDownload = !$this->confirm('Would you like to download and unpack the archive files for the latest version?', true);
@@ -89,44 +95,62 @@ class UpgradeCommand extends Command
             }
         }
 
+        foreach ([$user, $group] as $owner) {
+            if (!preg_match('/^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/D', $owner)) {
+                $this->error('Provide a valid PHP user and group.');
+
+                return self::INVALID;
+            }
+        }
+
         ini_set('output_buffering', '0');
         $bar = $this->output->createProgressBar($skipDownload ? 9 : 10);
         $bar->start();
 
         if (!$skipDownload) {
-            $this->withProgress($bar, function () {
-                $this->line("\$upgrader> curl -L \"{$this->getUrl()}\" | tar -xzv");
-                $process = Process::fromShellCommandline("curl -L \"{$this->getUrl()}\" | tar -xzv");
-                $process->run(function ($type, $buffer) {
-                    $this->{$type === Process::ERR ? 'error' : 'line'}($buffer);
-                });
+            $this->withProgress($bar, function () use ($url) {
+                $archive = tempnam(sys_get_temp_dir(), 'panel-');
+                if ($archive === false) {
+                    throw new \RuntimeException('Could not create a temporary archive.');
+                }
+
+                try {
+                    $download = new Process(['curl', '--fail', '--silent', '--show-error', '--location', '--proto', '=https', '--output', $archive, '--', $url]);
+                    $download->setTimeout(600)->mustRun();
+                    (new Process(['tar', '-tzf', $archive]))->mustRun();
+                    $this->runStep('down');
+                    (new Process(['tar', '--no-same-owner', '-xzf', $archive], base_path()))->setTimeout(600)->mustRun();
+                } finally {
+                    unlink($archive);
+                }
             });
         }
 
-        $this->withProgress($bar, function () {
-            $this->line('$upgrader> php artisan down');
-            $this->call('down');
+        $this->withProgress($bar, function () use ($skipDownload) {
+            if ($skipDownload) {
+                $this->runStep('down');
+            }
         });
 
         $this->withProgress($bar, function () {
-            $this->line('$upgrader> chmod -R 755 storage bootstrap/cache');
-            $process = new Process(['chmod', '-R', '755', 'storage', 'bootstrap/cache']);
-            $process->run(function ($type, $buffer) {
+            $this->line('$upgrader> chmod -R u+rwX,g+rwX,o-rwx storage bootstrap/cache');
+            $process = new Process(['chmod', '-R', 'u+rwX,g+rwX,o-rwx', 'storage', 'bootstrap/cache'], base_path());
+            $process->mustRun(function ($type, $buffer) {
                 $this->{$type === Process::ERR ? 'error' : 'line'}($buffer);
             });
         });
 
         $this->withProgress($bar, function () {
-            $command = ['composer', 'install', '--no-ansi'];
+            $command = ['composer', 'install', '--no-ansi', '--no-interaction'];
             if (config('app.env') === 'production' && !config('app.debug')) {
                 $command[] = '--optimize-autoloader';
                 $command[] = '--no-dev';
             }
 
             $this->line('$upgrader> ' . implode(' ', $command));
-            $process = new Process($command);
+            $process = new Process($command, base_path());
             $process->setTimeout(10 * 60);
-            $process->run(function ($type, $buffer) {
+            $process->mustRun(function ($type, $buffer) {
                 $this->line($buffer);
             });
         });
@@ -140,40 +164,47 @@ class UpgradeCommand extends Command
 
         $this->withProgress($bar, function () {
             $this->line('$upgrader> php artisan view:clear');
-            $this->call('view:clear');
+            $this->runStep('view:clear');
         });
 
         $this->withProgress($bar, function () {
             $this->line('$upgrader> php artisan config:clear');
-            $this->call('config:clear');
+            $this->runStep('config:clear');
         });
 
         $this->withProgress($bar, function () {
             $this->line('$upgrader> php artisan migrate --force --seed');
-            $this->call('migrate', ['--force' => true, '--seed' => true]);
+            $this->runStep('migrate', ['--force' => true, '--seed' => true]);
         });
 
         $this->withProgress($bar, function () use ($user, $group) {
-            $this->line("\$upgrader> chown -R {$user}:{$group} *");
-            $process = Process::fromShellCommandline("chown -R {$user}:{$group} *", $this->getLaravel()->basePath());
+            $this->line('Updating ownership of writable directories.');
+            $process = new Process(['chown', '-R', '--', "{$user}:{$group}", 'storage', 'bootstrap/cache'], base_path());
             $process->setTimeout(10 * 60);
-            $process->run(function ($type, $buffer) {
+            $process->mustRun(function ($type, $buffer) {
                 $this->{$type === Process::ERR ? 'error' : 'line'}($buffer);
             });
         });
 
         $this->withProgress($bar, function () {
             $this->line('$upgrader> php artisan queue:restart');
-            $this->call('queue:restart');
+            $this->runStep('queue:restart');
         });
 
         $this->withProgress($bar, function () {
             $this->line('$upgrader> php artisan up');
-            $this->call('up');
+            $this->runStep('up');
         });
 
         $this->newLine(2);
-        $this->info('Panel has been successfully upgraded. Please ensure you also update any Wings instances: https://pterodactyl.io/wings/1.0/upgrading.html');
+        $this->info('Panel has been successfully upgraded. Please ensure you also update any Wings instances: https://docs.ravensrc.net');
+    }
+
+    private function runStep(string $command, array $options = []): void
+    {
+        if ($this->call($command, $options) !== self::SUCCESS) {
+            throw new \RuntimeException("Upgrade stopped because {$command} failed.");
+        }
     }
 
     protected function withProgress(ProgressBar $bar, \Closure $callback)
@@ -187,9 +218,19 @@ class UpgradeCommand extends Command
     protected function getUrl(): string
     {
         if ($this->option('url')) {
-            return $this->option('url');
+            $url = $this->option('url');
+            if (!filter_var($url, FILTER_VALIDATE_URL) || parse_url($url, PHP_URL_SCHEME) !== 'https' || parse_url($url, PHP_URL_USER) !== null) {
+                throw new \InvalidArgumentException('Provide an HTTPS archive URL without embedded credentials.');
+            }
+
+            return $url;
         }
 
-        return sprintf(self::DEFAULT_URL, $this->option('release') ? 'download/v' . $this->option('release') : 'latest/download');
+        $release = $this->option('release');
+        if ($release && !preg_match('/^v?\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/D', $release)) {
+            throw new \InvalidArgumentException('Invalid release version.');
+        }
+
+        return sprintf(self::DEFAULT_URL, $release ? 'download/v' . ltrim($release, 'v') : 'latest/download');
     }
 }

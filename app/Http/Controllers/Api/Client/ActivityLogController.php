@@ -1,12 +1,12 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Api\Client;
+namespace ravensrc\Http\Controllers\Api\Client;
 
-use Pterodactyl\Models\ActivityLog;
+use ravensrc\Models\ActivityLog;
 use Spatie\QueryBuilder\QueryBuilder;
 use Spatie\QueryBuilder\AllowedFilter;
-use Pterodactyl\Http\Requests\Api\Client\ClientApiRequest;
-use Pterodactyl\Transformers\Api\Client\ActivityLogTransformer;
+use ravensrc\Http\Requests\Api\Client\ClientApiRequest;
+use ravensrc\Transformers\Api\Client\ActivityLogTransformer;
 
 class ActivityLogController extends ClientApiController
 {
@@ -16,11 +16,11 @@ class ActivityLogController extends ClientApiController
     public function __invoke(ClientApiRequest $request): array
     {
         $activity = QueryBuilder::for($request->user()->activity())
-            ->with('actor')
             ->allowedFilters([AllowedFilter::partial('event')])
             ->allowedSorts(['timestamp'])
+            ->with('actor')
             ->whereNotIn('activity_logs.event', ActivityLog::DISABLED_EVENTS)
-            ->paginate(min($request->query('per_page', 25), 100))
+            ->paginate(max(1, min($request->integer('per_page', 25), 100)))
             ->appends($request->query());
 
         return $this->fractal->collection($activity)

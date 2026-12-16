@@ -1,6 +1,6 @@
 <?php
 
-namespace Pterodactyl\Models;
+namespace ravensrc\Models;
 
 class EggMount extends Model
 {

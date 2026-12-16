@@ -1,6 +1,6 @@
 <?php
 
-namespace Pterodactyl\Tests\Traits;
+namespace ravensrc\Tests\Traits;
 
 use PDO;
 use Mockery;

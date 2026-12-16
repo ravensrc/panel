@@ -1,23 +1,10 @@
 {
-    "name": "pterodactyl/panel",
-    "description": "The free, open-source game management panel. Supporting Minecraft, Spigot, BungeeCord, and SRCDS servers.",
+    "name": "ravensrc/panel",
+    "description": "RavenSRC Panel - the free, open-source game management panel. Supporting Minecraft, Spigot, BungeeCord, and SRCDS servers.",
     "license": "MIT",
-    "authors": [
-        {
-            "name": "Matthew Penner",
-            "email": "matthew@pterodactyl.io",
-            "homepage": "https://github.com/matthewpi",
-            "role": "Lead Developer"
-        },
-        {
-            "name": "Dane Everitt",
-            "email": "dane@daneeveritt.com",
-            "homepage": "https://github.com/DaneEveritt",
-            "role": "Developer"
-        }
-    ],
     "require": {
         "php": "^8.2 || ^8.3",
+        "ext-gd": "*",
         "ext-json": "*",
         "ext-mbstring": "*",
         "ext-pdo": "*",
@@ -30,6 +17,7 @@
         "laracasts/utilities": "~3.2.3",
         "laravel/framework": "^12.60.0",
         "laravel/helpers": "^1.8.0",
+        "laravel/passkeys": "^0.3",
         "laravel/sanctum": "^4.2.0",
         "laravel/tinker": "^2.10.0",
         "laravel/ui": "~4.6.3",
@@ -55,7 +43,7 @@
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.6",
         "fakerphp/faker": "^1.24",
-        "friendsofphp/php-cs-fixer": "~3.64.0",
+        "friendsofphp/php-cs-fixer": "^3.90",
         "itsgoingd/clockwork": "^5.3",
         "larastan/larastan": "^3.8",
         "mockery/mockery": "^1.6",
@@ -70,14 +58,14 @@
             "app/helpers.php"
         ],
         "psr-4": {
-            "Pterodactyl\\": "app/",
+            "ravensrc\\": "app/",
             "Database\\Factories\\": "database/Factories/",
             "Database\\Seeders\\": "database/Seeders/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Pterodactyl\\Tests\\": "tests/"
+            "ravensrc\\Tests\\": "tests/"
         }
     },
     "scripts": {
@@ -85,22 +73,20 @@
         "cs:check": "php-cs-fixer fix --dry-run --diff --verbose",
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi || true"
+            "@php artisan package:discover --ansi"
         ],
         "post-install-cmd": [
-            "@php artisan p:environment:addons:run-hooks post-install || true"
+            "@php artisan p:environment:addons:run-hooks post-install"
         ],
         "post-root-package-install": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
         ],
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi",
-            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
-            "@php artisan migrate --graceful --ansi"
+            "@php artisan migrate --ansi"
         ]
     },
     "config": {
-        "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
         "platform": {

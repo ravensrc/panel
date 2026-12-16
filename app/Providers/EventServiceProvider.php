@@ -1,20 +1,20 @@
 <?php
 
-namespace Pterodactyl\Providers;
+namespace ravensrc\Providers;
 
-use Pterodactyl\Models\User;
-use Pterodactyl\Models\Server;
-use Pterodactyl\Models\Subuser;
-use Pterodactyl\Models\EggVariable;
-use Pterodactyl\Observers\UserObserver;
-use Pterodactyl\Observers\ServerObserver;
-use Pterodactyl\Observers\SubuserObserver;
-use Pterodactyl\Listeners\TwoFactorListener;
-use Pterodactyl\Listeners\RevocationListener;
-use Pterodactyl\Observers\EggVariableObserver;
-use Pterodactyl\Listeners\AuthenticationListener;
-use Pterodactyl\Events\Server\Installed as ServerInstalledEvent;
-use Pterodactyl\Notifications\ServerInstalled as ServerInstalledNotification;
+use ravensrc\Models\User;
+use ravensrc\Models\Server;
+use ravensrc\Models\Subuser;
+use ravensrc\Models\EggVariable;
+use ravensrc\Observers\UserObserver;
+use ravensrc\Observers\ServerObserver;
+use ravensrc\Observers\SubuserObserver;
+use ravensrc\Listeners\TwoFactorListener;
+use ravensrc\Listeners\RevocationListener;
+use ravensrc\Observers\EggVariableObserver;
+use ravensrc\Listeners\AuthenticationListener;
+use ravensrc\Events\Server\Installed as ServerInstalledEvent;
+use ravensrc\Notifications\ServerInstalled as ServerInstalledNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 
 class EventServiceProvider extends ServiceProvider

@@ -1,9 +1,7 @@
 import React from 'react';
 import { ServerContext } from '@/state/server';
 import ScreenBlock from '@/components/elements/ScreenBlock';
-import ServerInstallSvg from '@/assets/images/server_installing.svg';
-import ServerErrorSvg from '@/assets/images/server_error.svg';
-import ServerRestoreSvg from '@/assets/images/server_restore.svg';
+import { Wrench, Package, DatabaseBackup, ShieldOff, CircleAlert } from 'lucide-react';
 
 export default () => {
     const status = ServerContext.useStoreState((state) => state.server.data?.status || null);
@@ -12,28 +10,38 @@ export default () => {
         (state) => state.server.data?.isNodeUnderMaintenance || false
     );
 
-    return status === 'installing' || status === 'install_failed' || status === 'reinstall_failed' ? (
+    if (status === 'install_failed' || status === 'reinstall_failed')
+        return (
+            <ScreenBlock
+                icon={CircleAlert}
+                title='Installation failed'
+                message='Contact your administrator to check the installation log and retry.'
+            />
+        );
+    return status === 'installing' ? (
         <ScreenBlock
             title={'Running Installer'}
-            image={ServerInstallSvg}
+            icon={Package}
             message={'Your server should be ready soon, please try again in a few minutes.'}
         />
     ) : status === 'suspended' ? (
         <ScreenBlock
             title={'Server Suspended'}
-            image={ServerErrorSvg}
+            icon={ShieldOff}
+            code={403}
             message={'This server is suspended and cannot be accessed.'}
         />
     ) : isNodeUnderMaintenance ? (
         <ScreenBlock
             title={'Node under Maintenance'}
-            image={ServerErrorSvg}
+            icon={Wrench}
+            code={503}
             message={'The node of this server is currently under maintenance.'}
         />
     ) : (
         <ScreenBlock
             title={isTransferring ? 'Transferring' : 'Restoring from Backup'}
-            image={ServerRestoreSvg}
+            icon={DatabaseBackup}
             message={
                 isTransferring
                     ? 'Your server is being transferred to a new node, please check back later.'

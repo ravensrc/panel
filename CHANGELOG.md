@@ -1,7 +1,21 @@
-# Changelog
-This file is a running track of new features and fixes to each version of the panel released starting with `v0.4.0`.
+# RavenSRC Panel changelog
 
-This project follows [Semantic Versioning](http://semver.org) guidelines.
+## v1.0.0
+
+- Added the RavenSRC client dashboard, server search, pinned servers, responsive admin pages and light, dark and system themes.
+- Added passkeys, browser session management, profile pictures and an account inbox.
+- Added panel and Wings health monitoring, independent eggs, custom egg artwork and an application picker for server creation.
+- Switched frontend builds to Vite and npm. Fresh installs use a shared database baseline for MySQL and MariaDB.
+
+### Known validation limitations
+
+- The Linux Docker build and deployment were not tested. Wings was cross-compiled for Linux, but live provisioning, server lifecycle operations and monitoring remain unverified.
+- The npm audit reported 22 moderate findings in development dependencies and none in production dependencies. Compatible updates did not resolve the development findings.
+- The MariaDB integration run skipped one MySQL-specific test for `partial_revokes`.
+
+## Upstream history
+
+Earlier upstream version numbers below are independent of RavenSRC releases.
 
 ## v1.12.3
 ### Fixed

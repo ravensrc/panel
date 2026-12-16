@@ -1,17 +1,17 @@
 <?php
 
-namespace Pterodactyl\Tests\Integration\Services\Schedules;
+namespace ravensrc\Tests\Integration\Services\Schedules;
 
 use Exception;
+use ravensrc\Models\Task;
 use Carbon\CarbonImmutable;
-use Pterodactyl\Models\Task;
-use Pterodactyl\Models\Schedule;
+use ravensrc\Models\Schedule;
 use Illuminate\Support\Facades\Bus;
+use ravensrc\Jobs\Schedule\RunTaskJob;
 use Illuminate\Contracts\Bus\Dispatcher;
-use Pterodactyl\Jobs\Schedule\RunTaskJob;
-use Pterodactyl\Exceptions\DisplayException;
-use Pterodactyl\Tests\Integration\IntegrationTestCase;
-use Pterodactyl\Services\Schedules\ProcessScheduleService;
+use ravensrc\Exceptions\DisplayException;
+use ravensrc\Tests\Integration\IntegrationTestCase;
+use ravensrc\Services\Schedules\ProcessScheduleService;
 
 class ProcessScheduleServiceTest extends IntegrationTestCase
 {
@@ -87,8 +87,6 @@ class ProcessScheduleServiceTest extends IntegrationTestCase
     /**
      * Test that even if a schedule's task sequence gets messed up the first task based on
      * the ascending order of tasks is used.
-     *
-     * @see https://github.com/pterodactyl/panel/issues/2534
      */
     public function testFirstSequenceTaskIsFound()
     {
@@ -118,8 +116,6 @@ class ProcessScheduleServiceTest extends IntegrationTestCase
     /**
      * Tests that a task's processing state is reset correctly if using "dispatchNow" and there is
      * an exception encountered while running it.
-     *
-     * @see https://github.com/pterodactyl/panel/issues/2550
      */
     public function testTaskDispatchedNowIsResetProperlyIfErrorIsEncountered()
     {

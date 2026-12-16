@@ -1,3 +1,4 @@
+import { surface } from '@/motion';
 import React, { cloneElement, useRef, useState } from 'react';
 import {
     arrow,
@@ -60,7 +61,7 @@ export default ({ children, ...props }: Props) => {
     const interactions = props.interactions || ['hover', 'focus'];
     const { getReferenceProps, getFloatingProps } = useInteractions([
         useHover(context, {
-            restMs: props.rest ?? 30,
+            restMs: props.rest ?? 180,
             delay: props.delay ?? 0,
             enabled: interactions.includes('hover'),
         }),
@@ -83,14 +84,11 @@ export default ({ children, ...props }: Props) => {
             <AnimatePresence>
                 {open && (
                     <motion.div
-                        initial={{ opacity: 0, scale: 0.85 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ type: 'spring', damping: 20, stiffness: 300, duration: 0.075 }}
+                        {...surface}
                         {...getFloatingProps({
                             ref: floating,
                             className:
-                                'bg-gray-900 text-sm text-gray-200 px-3 py-2 rounded pointer-events-none max-w-[24rem]',
+                                'bg-gray-700 text-sm text-gray-200 px-3 py-2 rounded-lg border border-gray-600 shadow-lg pointer-events-none max-w-[min(90vw,24rem)]',
                             style: {
                                 position: strategy,
                                 top: `${y || 0}px`,
@@ -107,7 +105,7 @@ export default ({ children, ...props }: Props) => {
                                         ay || 0
                                     )}px) rotate(45deg)`,
                                 }}
-                                className={classNames('absolute bg-gray-900 w-3 h-3', side)}
+                                className={classNames('absolute bg-gray-700 w-3 h-3', side)}
                             />
                         )}
                     </motion.div>

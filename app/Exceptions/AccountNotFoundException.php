@@ -1,6 +1,6 @@
 <?php
 
-namespace Pterodactyl\Exceptions;
+namespace ravensrc\Exceptions;
 
 class AccountNotFoundException extends \Exception
 {

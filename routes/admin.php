@@ -1,8 +1,8 @@
 <?php
 
+use ravensrc\Http\Controllers\Admin;
 use Illuminate\Support\Facades\Route;
-use Pterodactyl\Http\Controllers\Admin;
-use Pterodactyl\Http\Middleware\Admin\Servers\ServerInstalled;
+use ravensrc\Http\Middleware\Admin\Servers\ServerInstalled;
 
 Route::get('/', [Admin\BaseController::class, 'index'])->name('admin.index');
 
@@ -197,32 +197,34 @@ Route::group(['prefix' => 'mounts'], function () {
 | Nest Controller Routes
 |--------------------------------------------------------------------------
 |
-| Endpoint: /admin/nests
-|
+| Endpoint: /admin/eggs
 */
-Route::group(['prefix' => 'nests'], function () {
-    Route::get('/', [Admin\Nests\NestController::class, 'index'])->name('admin.nests');
-    Route::get('/new', [Admin\Nests\NestController::class, 'create'])->name('admin.nests.new');
-    Route::get('/view/{nest:id}', [Admin\Nests\NestController::class, 'view'])->name('admin.nests.view');
-    Route::get('/egg/new', [Admin\Nests\EggController::class, 'create'])->name('admin.nests.egg.new');
-    Route::get('/egg/{egg:id}', [Admin\Nests\EggController::class, 'view'])->name('admin.nests.egg.view');
-    Route::get('/egg/{egg:id}/export', [Admin\Nests\EggShareController::class, 'export'])->name('admin.nests.egg.export');
-    Route::get('/egg/{egg:id}/variables', [Admin\Nests\EggVariableController::class, 'view'])->name('admin.nests.egg.variables');
-    Route::get('/egg/{egg:id}/scripts', [Admin\Nests\EggScriptController::class, 'index'])->name('admin.nests.egg.scripts');
+Route::get('/nests', [Admin\WorkspaceController::class, 'eggs'])->name('admin.nests');
+Route::get('/nests/view/{nest}', [Admin\WorkspaceController::class, 'eggs'])->name('admin.nests.view');
+Route::get('/eggs', [Admin\WorkspaceController::class, 'eggs'])->name('admin.eggs');
+Route::post('/health/check', [Admin\WorkspaceController::class, 'checkServices'])->middleware('throttle:10,1')->name('admin.health.services');
+Route::post('/health/check/{node:id}', [Admin\WorkspaceController::class, 'checkNode'])->middleware('throttle:120,1')->name('admin.health.node');
+Route::get('/health', [Admin\WorkspaceController::class, 'health'])->name('admin.health');
+Route::get('/activity', [Admin\WorkspaceController::class, 'activity'])->name('admin.activity');
+Route::view('/plugins', 'admin.future', ['feature' => 'Plugins'])->name('admin.plugins');
+Route::view('/themes', 'admin.future', ['feature' => 'Themes'])->name('admin.themes');
+Route::group(['prefix' => 'eggs'], function () {
+    Route::get('/new', [Admin\Nests\EggController::class, 'create'])->name('admin.nests.egg.new');
+    Route::get('/{egg:id}', [Admin\Nests\EggController::class, 'view'])->name('admin.nests.egg.view');
+    Route::get('/{egg:id}/export', [Admin\Nests\EggShareController::class, 'export'])->name('admin.nests.egg.export');
+    Route::get('/{egg:id}/variables', [Admin\Nests\EggVariableController::class, 'view'])->name('admin.nests.egg.variables');
+    Route::get('/{egg:id}/scripts', [Admin\Nests\EggScriptController::class, 'index'])->name('admin.nests.egg.scripts');
 
-    Route::post('/new', [Admin\Nests\NestController::class, 'store']);
     Route::post('/import', [Admin\Nests\EggShareController::class, 'import'])->name('admin.nests.egg.import');
-    Route::post('/egg/new', [Admin\Nests\EggController::class, 'store']);
-    Route::post('/egg/{egg:id}/variables', [Admin\Nests\EggVariableController::class, 'store']);
+    Route::post('/new', [Admin\Nests\EggController::class, 'store']);
+    Route::post('/{egg:id}/variables', [Admin\Nests\EggVariableController::class, 'store']);
 
-    Route::put('/egg/{egg:id}', [Admin\Nests\EggShareController::class, 'update']);
+    Route::put('/{egg:id}', [Admin\Nests\EggShareController::class, 'update']);
 
-    Route::patch('/view/{nest:id}', [Admin\Nests\NestController::class, 'update']);
-    Route::patch('/egg/{egg:id}', [Admin\Nests\EggController::class, 'update']);
-    Route::patch('/egg/{egg:id}/scripts', [Admin\Nests\EggScriptController::class, 'update']);
-    Route::patch('/egg/{egg:id}/variables/{variable:id}', [Admin\Nests\EggVariableController::class, 'update'])->name('admin.nests.egg.variables.edit');
+    Route::patch('/{egg:id}', [Admin\Nests\EggController::class, 'update']);
+    Route::patch('/{egg:id}/scripts', [Admin\Nests\EggScriptController::class, 'update']);
+    Route::patch('/{egg:id}/variables/{variable:id}', [Admin\Nests\EggVariableController::class, 'update'])->name('admin.nests.egg.variables.edit');
 
-    Route::delete('/view/{nest:id}', [Admin\Nests\NestController::class, 'destroy']);
-    Route::delete('/egg/{egg:id}', [Admin\Nests\EggController::class, 'destroy']);
-    Route::delete('/egg/{egg:id}/variables/{variable:id}', [Admin\Nests\EggVariableController::class, 'destroy']);
+    Route::delete('/{egg:id}', [Admin\Nests\EggController::class, 'destroy']);
+    Route::delete('/{egg:id}/variables/{variable:id}', [Admin\Nests\EggVariableController::class, 'destroy']);
 });

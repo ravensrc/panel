@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Http\Requests\Api\Client\Servers\Schedules;
+namespace ravensrc\Http\Requests\Api\Client\Servers\Schedules;
 
-use Pterodactyl\Models\Schedule;
-use Pterodactyl\Models\Permission;
+use ravensrc\Models\Schedule;
+use ravensrc\Models\Permission;
 
 class StoreScheduleRequest extends ViewScheduleRequest
 {

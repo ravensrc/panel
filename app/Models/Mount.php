@@ -1,10 +1,10 @@
 <?php
 
-namespace Pterodactyl\Models;
+namespace ravensrc\Models;
 
 use Illuminate\Validation\Rules\NotIn;
-use Pterodactyl\Contracts\Models\Identifiable;
-use Pterodactyl\Models\Traits\HasRealtimeIdentifier;
+use ravensrc\Contracts\Models\Identifiable;
+use ravensrc\Models\Traits\HasRealtimeIdentifier;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
@@ -16,9 +16,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string $target
  * @property bool $read_only
  * @property bool $user_mountable
- * @property \Pterodactyl\Models\Egg[]|\Illuminate\Database\Eloquent\Collection $eggs
- * @property \Pterodactyl\Models\Node[]|\Illuminate\Database\Eloquent\Collection $nodes
- * @property \Pterodactyl\Models\Server[]|\Illuminate\Database\Eloquent\Collection $servers
+ * @property Egg[]|\Illuminate\Database\Eloquent\Collection $eggs
+ * @property Node[]|\Illuminate\Database\Eloquent\Collection $nodes
+ * @property Server[]|\Illuminate\Database\Eloquent\Collection $servers
  */
 #[Attributes\Identifiable('moun')]
 class Mount extends Model implements Identifiable
@@ -41,9 +41,11 @@ class Mount extends Model implements Identifiable
      */
     protected $guarded = ['id', 'uuid'];
 
-    /**
-     * Default values for specific fields in the database.
-     */
+    protected $attributes = [
+        'read_only' => false,
+        'user_mountable' => false,
+    ];
+
     protected $casts = [
         'id' => 'int',
         'read_only' => 'bool',
@@ -85,8 +87,8 @@ class Mount extends Model implements Identifiable
      * Blacklisted source paths.
      */
     public static $invalidSourcePaths = [
-        '/etc/pterodactyl',
-        '/var/lib/pterodactyl/volumes',
+        '/etc/ravensrc',
+        '/var/lib/ravensrc/volumes',
         '/srv/daemon-data',
     ];
 
@@ -100,7 +102,7 @@ class Mount extends Model implements Identifiable
     /**
      * Returns all eggs that have this mount assigned.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\Pterodactyl\Models\Egg, $this>
+     * @return BelongsToMany<Egg, $this>
      */
     public function eggs(): BelongsToMany
     {
@@ -110,7 +112,7 @@ class Mount extends Model implements Identifiable
     /**
      * Returns all nodes that have this mount assigned.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\Pterodactyl\Models\Node, $this>
+     * @return BelongsToMany<Node, $this>
      */
     public function nodes(): BelongsToMany
     {
@@ -120,7 +122,7 @@ class Mount extends Model implements Identifiable
     /**
      * Returns all servers that have this mount assigned.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\Pterodactyl\Models\Server, $this>
+     * @return BelongsToMany<Server, $this>
      */
     public function servers(): BelongsToMany
     {

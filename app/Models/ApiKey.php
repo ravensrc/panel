@@ -1,16 +1,16 @@
 <?php
 
-namespace Pterodactyl\Models;
+namespace ravensrc\Models;
 
 use Illuminate\Support\Str;
 use Webmozart\Assert\Assert;
-use Pterodactyl\Services\Acl\Api\AdminAcl;
+use ravensrc\Services\Acl\Api\AdminAcl;
 use Laravel\Sanctum\Contracts\HasAbilities;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
- * Pterodactyl\Models\ApiKey.
+ * ravensrc\Models\ApiKey.
  *
  * @property int $id
  * @property int $user_id
@@ -175,7 +175,7 @@ class ApiKey extends Model implements HasAbilities
     /**
      * Returns the user this token is assigned to.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\Pterodactyl\Models\User, $this>
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -185,7 +185,7 @@ class ApiKey extends Model implements HasAbilities
     /**
      * Required for support with Laravel Sanctum.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\Pterodactyl\Models\User, $this>
+     * @return BelongsTo<User, $this>
      *
      * @see \Laravel\Sanctum\Guard::supportsTokens()
      */
@@ -202,7 +202,7 @@ class ApiKey extends Model implements HasAbilities
         $identifier = substr($token, 0, self::IDENTIFIER_LENGTH);
 
         $model = static::where('identifier', $identifier)->first();
-        if (!is_null($model) && decrypt($model->token) === substr($token, strlen($identifier))) {
+        if (!is_null($model) && hash_equals(decrypt($model->token), substr($token, strlen($identifier)))) {
             return $model;
         }
 
@@ -216,7 +216,7 @@ class ApiKey extends Model implements HasAbilities
     {
         Assert::oneOf($type, [self::TYPE_ACCOUNT, self::TYPE_APPLICATION]);
 
-        return $type === self::TYPE_ACCOUNT ? 'ptlc_' : 'ptla_';
+        return $type === self::TYPE_ACCOUNT ? 'rvnc_' : 'rvna_';
     }
 
     /**

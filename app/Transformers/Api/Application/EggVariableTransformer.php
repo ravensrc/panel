@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Transformers\Api\Application;
+namespace ravensrc\Transformers\Api\Application;
 
-use Pterodactyl\Models\Egg;
-use Pterodactyl\Models\EggVariable;
+use ravensrc\Models\Egg;
+use ravensrc\Models\EggVariable;
 
 class EggVariableTransformer extends BaseTransformer
 {

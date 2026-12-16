@@ -1,18 +1,18 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Admin\Nodes;
+namespace ravensrc\Http\Controllers\Admin\Nodes;
 
 use Illuminate\View\View;
+use ravensrc\Models\Node;
 use Illuminate\Http\Request;
-use Pterodactyl\Models\Node;
+use ravensrc\Models\Allocation;
 use Illuminate\Support\Collection;
-use Pterodactyl\Models\Allocation;
-use Pterodactyl\Http\Controllers\Controller;
-use Pterodactyl\Repositories\Eloquent\NodeRepository;
-use Pterodactyl\Repositories\Eloquent\ServerRepository;
-use Pterodactyl\Traits\Controllers\JavascriptInjection;
-use Pterodactyl\Services\Helpers\SoftwareVersionService;
-use Pterodactyl\Repositories\Eloquent\LocationRepository;
+use ravensrc\Http\Controllers\Controller;
+use ravensrc\Repositories\Eloquent\NodeRepository;
+use ravensrc\Repositories\Eloquent\ServerRepository;
+use ravensrc\Traits\Controllers\JavascriptInjection;
+use ravensrc\Services\Helpers\SoftwareVersionService;
+use ravensrc\Repositories\Eloquent\LocationRepository;
 
 class NodeViewController extends Controller
 {

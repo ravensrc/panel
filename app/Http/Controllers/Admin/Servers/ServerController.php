@@ -1,14 +1,14 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Admin\Servers;
+namespace ravensrc\Http\Controllers\Admin\Servers;
 
 use Illuminate\View\View;
+use ravensrc\Models\Server;
 use Illuminate\Http\Request;
-use Pterodactyl\Models\Server;
 use Spatie\QueryBuilder\QueryBuilder;
 use Spatie\QueryBuilder\AllowedFilter;
-use Pterodactyl\Http\Controllers\Controller;
-use Pterodactyl\Models\Filters\AdminServerFilter;
+use ravensrc\Http\Controllers\Controller;
+use ravensrc\Models\Filters\AdminServerFilter;
 
 class ServerController extends Controller
 {
@@ -18,12 +18,12 @@ class ServerController extends Controller
      */
     public function index(Request $request): View
     {
-        $servers = QueryBuilder::for(Server::query()->with('node', 'user', 'allocation'))
+        $servers = QueryBuilder::for(Server::query()->with('node', 'user', 'allocation', 'egg'))
             ->allowedFilters([
                 AllowedFilter::exact('owner_id'),
                 AllowedFilter::custom('*', new AdminServerFilter()),
             ])
-            ->paginate(config()->get('pterodactyl.paginate.admin.servers'));
+            ->paginate(config()->get('ravensrc.paginate.admin.servers'));
 
         return view('admin.servers.index', ['servers' => $servers]);
     }

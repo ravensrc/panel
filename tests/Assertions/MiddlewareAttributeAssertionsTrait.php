@@ -1,6 +1,6 @@
 <?php
 
-namespace Pterodactyl\Tests\Assertions;
+namespace ravensrc\Tests\Assertions;
 
 use PHPUnit\Framework\Assert;
 

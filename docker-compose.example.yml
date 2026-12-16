@@ -16,13 +16,13 @@ x-common:
     # LE_EMAIL: ""
   mail:
     &mail-environment
-    MAIL_FROM: "noreply@example.com"
-    MAIL_DRIVER: "smtp"
+    MAIL_FROM_ADDRESS: "noreply@example.com"
+    MAIL_MAILER: "smtp"
     MAIL_HOST: "mail"
     MAIL_PORT: "1025"
     MAIL_USERNAME: ""
     MAIL_PASSWORD: ""
-    MAIL_ENCRYPTION: "true"
+    MAIL_ENCRYPTION: "tls"
 
 #
 # ------------------------------------------------------------------------------------------
@@ -35,18 +35,17 @@ services:
   database:
     image: mariadb:11
     restart: always
-    command: --default-authentication-plugin=mysql_native_password
     volumes:
-      - "/srv/pterodactyl/database:/var/lib/mysql"
+      - "/srv/ravensrc/database:/var/lib/mysql"
     environment:
       <<: *db-environment
       MYSQL_DATABASE: "panel"
-      MYSQL_USER: "pterodactyl"
+      MYSQL_USER: "ravensrc"
   cache:
     image: redis:alpine
     restart: always
   panel:
-    image: ghcr.io/pterodactyl/panel:latest
+    image: ghcr.io/ravensrc/panel:latest
     restart: always
     ports:
       - "80:80"
@@ -55,18 +54,19 @@ services:
       - database
       - cache
     volumes:
-      - "/srv/pterodactyl/var/:/app/var/"
-      - "/srv/pterodactyl/nginx/:/etc/nginx/http.d/"
-      - "/srv/pterodactyl/certs/:/etc/letsencrypt/"
-      - "/srv/pterodactyl/logs/:/app/storage/logs"
+      - "/srv/ravensrc/var/:/app/var/"
+      - "/srv/ravensrc/nginx/:/etc/nginx/http.d/"
+      - "/srv/ravensrc/certs/:/etc/letsencrypt/"
+      - "/srv/ravensrc/logs/:/app/storage/logs"
+      - "/srv/ravensrc/private/:/app/storage/app/private"
     environment:
       <<: [*panel-environment, *mail-environment]
       DB_PASSWORD: *db-password
       APP_ENV: "production"
       APP_ENVIRONMENT_ONLY: "false"
-      CACHE_DRIVER: "redis"
+      CACHE_STORE: "redis"
       SESSION_DRIVER: "redis"
-      QUEUE_DRIVER: "redis"
+      QUEUE_CONNECTION: "redis"
       REDIS_HOST: "cache"
       DB_HOST: "database"
       DB_PORT: "3306"

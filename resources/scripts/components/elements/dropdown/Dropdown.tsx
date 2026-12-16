@@ -14,21 +14,17 @@ const DropdownGap = ({ invisible }: { invisible?: boolean }) => (
     <div className={classNames('border m-2', { 'border-neutral-700': !invisible, 'border-transparent': invisible })} />
 );
 
-type TypedChild = (React.ReactChild | React.ReactFragment | React.ReactPortal) & {
-    type?: JSX.Element;
-};
-
-const Dropdown = forwardRef<typeof Menu, Props>(({ as, children }, ref) => {
+const Dropdown = forwardRef<HTMLElement, Props>(({ as, children }, ref) => {
     const [Button, items] = useMemo(() => {
-        const list = React.Children.toArray(children) as unknown as TypedChild[];
+        const list = React.Children.toArray(children);
 
         return [
-            list.filter((child) => child.type === DropdownButton),
-            list.filter((child) => child.type !== DropdownButton),
+            list.filter((child) => React.isValidElement(child) && child.type === DropdownButton),
+            list.filter((child) => !React.isValidElement(child) || child.type !== DropdownButton),
         ];
     }, [children]);
 
-    if (!Button) {
+    if (!Button.length) {
         throw new Error('Cannot mount <Dropdown /> component without a child <Dropdown.Button />.');
     }
 

@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Http\Requests\Api\Client\Servers\Subusers;
+namespace ravensrc\Http\Requests\Api\Client\Servers\Subusers;
 
-use Pterodactyl\Models\Permission;
+use ravensrc\Models\Permission;
 
 class DeleteSubuserRequest extends SubuserRequest
 {

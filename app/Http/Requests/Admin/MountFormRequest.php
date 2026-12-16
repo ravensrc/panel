@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Http\Requests\Admin;
+namespace ravensrc\Http\Requests\Admin;
 
-use Pterodactyl\Models\Mount;
+use ravensrc\Models\Mount;
 
 class MountFormRequest extends AdminFormRequest
 {

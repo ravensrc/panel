@@ -1,11 +1,11 @@
 <?php
 
-namespace Pterodactyl\Http\Requests\Api\Client\Servers\Schedules;
+namespace ravensrc\Http\Requests\Api\Client\Servers\Schedules;
 
-use Pterodactyl\Models\Task;
-use Pterodactyl\Models\Server;
+use ravensrc\Models\Task;
+use ravensrc\Models\Server;
 use Illuminate\Validation\Rule;
-use Pterodactyl\Models\Permission;
+use ravensrc\Models\Permission;
 
 class StoreTaskRequest extends ViewScheduleRequest
 {

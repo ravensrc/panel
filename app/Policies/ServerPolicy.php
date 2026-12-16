@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Policies;
+namespace ravensrc\Policies;
 
-use Pterodactyl\Models\User;
-use Pterodactyl\Models\Server;
+use ravensrc\Models\User;
+use ravensrc\Models\Server;
 
 class ServerPolicy
 {

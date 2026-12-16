@@ -36,7 +36,7 @@ export default class Transformers {
             event: attributes.event,
             ip: attributes.ip,
             isApi: attributes.is_api,
-            description: attributes.description,
+            description: attributes.summary || attributes.description,
             properties: attributes.properties,
             hasAdditionalMetadata: attributes.has_additional_metadata ?? false,
             timestamp: new Date(attributes.timestamp),

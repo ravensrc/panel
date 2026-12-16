@@ -1,6 +1,6 @@
 <?php
 
-namespace Pterodactyl\Contracts\Http;
+namespace ravensrc\Contracts\Http;
 
 interface ClientPermissionsRequest
 {

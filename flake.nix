@@ -1,5 +1,5 @@
 {
-  description = "Pterodactyl Panel";
+  description = "ravensrc Panel";
 
   inputs = {
     flake-parts = {
@@ -47,9 +47,7 @@
         devShells.default = pkgs.mkShellNoCC {
           buildInputs = with pkgs; [
             composer
-            nodejs_18
-            nodePackages.pnpm
-            nodePackages.yarn
+            nodejs_22
             phpWithExtensions
           ];
 
@@ -59,7 +57,7 @@
         };
 
         packages.development = pkgs.dockerTools.buildImage {
-          name = "pterodactyl/development";
+          name = "ravensrc/development";
           tag = "panel";
 
           copyToRoot = pkgs.buildEnv (let
@@ -125,9 +123,7 @@
               composer
               coreutils
               mysql80
-              nodejs_18
-              nodePackages.pnpm
-              nodePackages.yarn
+              nodejs_22
               phpWithExtensions
             ];
             pathsToLink = ["/bin" "/etc"];

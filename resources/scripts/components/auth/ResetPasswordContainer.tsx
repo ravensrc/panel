@@ -61,10 +61,10 @@ export default ({ match, location }: RouteComponentProps<{ token: string }>) => 
             })}
         >
             {({ isSubmitting }) => (
-                <LoginFormContainer title={'Reset Password'} css={tw`w-full flex`}>
+                <LoginFormContainer title={'Reset password'}>
                     <div>
-                        <label>Email</label>
-                        <Input value={email} isLight disabled />
+                        <label htmlFor='reset-email'>Email</label>
+                        <Input id='reset-email' value={email} isLight disabled />
                     </div>
                     <div css={tw`mt-6`}>
                         <Field
@@ -72,11 +72,18 @@ export default ({ match, location }: RouteComponentProps<{ token: string }>) => 
                             label={'New Password'}
                             name={'password'}
                             type={'password'}
+                            autoComplete='new-password'
                             description={'Passwords must be at least 8 characters in length.'}
                         />
                     </div>
                     <div css={tw`mt-6`}>
-                        <Field light label={'Confirm New Password'} name={'passwordConfirmation'} type={'password'} />
+                        <Field
+                            light
+                            label={'Confirm New Password'}
+                            name={'passwordConfirmation'}
+                            type={'password'}
+                            autoComplete='new-password'
+                        />
                     </div>
                     <div css={tw`mt-6`}>
                         <Button size={'xlarge'} type={'submit'} disabled={isSubmitting} isLoading={isSubmitting}>
@@ -84,12 +91,7 @@ export default ({ match, location }: RouteComponentProps<{ token: string }>) => 
                         </Button>
                     </div>
                     <div css={tw`mt-6 text-center`}>
-                        <Link
-                            to={'/auth/login'}
-                            css={tw`text-xs text-neutral-500 tracking-wide no-underline uppercase hover:text-neutral-600`}
-                        >
-                            Return to Login
-                        </Link>
+                        <Link to={'/auth/login'}>Back to sign in</Link>
                     </div>
                 </LoginFormContainer>
             )}

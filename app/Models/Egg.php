@@ -1,17 +1,17 @@
 <?php
 
-namespace Pterodactyl\Models;
+namespace ravensrc\Models;
 
-use Pterodactyl\Contracts\Models\Identifiable;
+use ravensrc\Contracts\Models\Identifiable;
+use ravensrc\Models\Traits\HasRealtimeIdentifier;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Pterodactyl\Models\Traits\HasRealtimeIdentifier;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
  * @property int $id
  * @property string $uuid
- * @property int $nest_id
+ * @property int|null $nest_id
  * @property string $author
  * @property string $name
  * @property string|null $description
@@ -44,8 +44,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property string $inherit_file_denylist
  * @property array|null $inherit_features
  * @property Nest $nest
- * @property \Illuminate\Database\Eloquent\Collection|\Pterodactyl\Models\Server[] $servers
- * @property \Illuminate\Database\Eloquent\Collection|\Pterodactyl\Models\EggVariable[] $variables
+ * @property \Illuminate\Database\Eloquent\Collection|Server[] $servers
+ * @property \Illuminate\Database\Eloquent\Collection|EggVariable[] $variables
  * @property Egg|null $scriptFrom
  * @property Egg|null $configFrom
  */
@@ -88,6 +88,7 @@ class Egg extends Model implements Identifiable
      * Fields that are not mass assignable.
      */
     protected $fillable = [
+        'category', 'icon', 'artwork',
         'name',
         'description',
         'features',
@@ -122,7 +123,7 @@ class Egg extends Model implements Identifiable
     ];
 
     public static array $validationRules = [
-        'nest_id' => 'required|bail|numeric|exists:nests,id',
+        'nest_id' => 'nullable|bail|numeric|exists:nests,id',
         'uuid' => 'required|string|size:36',
         'name' => 'required|string|max:191',
         'description' => 'string|nullable',
@@ -265,10 +266,25 @@ class Egg extends Model implements Identifiable
         return $this->configFrom->file_denylist;
     }
 
+    public function artworkKey(): string
+    {
+        return \ravensrc\Services\Eggs\EggMedia::key($this->name);
+    }
+
+    public function logoUrl(): ?string
+    {
+        return \ravensrc\Services\Eggs\EggMedia::url($this);
+    }
+
+    public function coverUrl(): ?string
+    {
+        return \ravensrc\Services\Eggs\EggMedia::url($this, 'cover');
+    }
+
     /**
      * Gets nest associated with an egg.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\Pterodactyl\Models\Nest, $this>
+     * @return BelongsTo<Nest, $this>
      */
     public function nest(): BelongsTo
     {
@@ -278,7 +294,7 @@ class Egg extends Model implements Identifiable
     /**
      * Gets all servers associated with this egg.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\Pterodactyl\Models\Server, $this>
+     * @return HasMany<Server, $this>
      */
     public function servers(): HasMany
     {
@@ -288,7 +304,7 @@ class Egg extends Model implements Identifiable
     /**
      * Gets all variables associated with this egg.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\Pterodactyl\Models\EggVariable, $this>
+     * @return HasMany<EggVariable, $this>
      */
     public function variables(): HasMany
     {
@@ -298,7 +314,7 @@ class Egg extends Model implements Identifiable
     /**
      * Get the parent egg from which to copy scripts.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<self, $this>
+     * @return BelongsTo<self, $this>
      */
     public function scriptFrom(): BelongsTo
     {
@@ -308,7 +324,7 @@ class Egg extends Model implements Identifiable
     /**
      * Get the parent egg from which to copy configuration settings.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<self, $this>
+     * @return BelongsTo<self, $this>
      */
     public function configFrom(): BelongsTo
     {

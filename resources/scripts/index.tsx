@@ -1,16 +1,9 @@
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import App from '@/components/App';
-import { setConfig } from 'react-hot-loader';
-
-// Enable language support.
 import './i18n';
+import '../styles/client.css';
 
-// Prevents page reloads while making component changes which
-// also avoids triggering constant loading indicators all over
-// the place in development.
-//
-// @see https://github.com/gaearon/react-hot-loader#hook-support
-setConfig({ reloadHooks: false });
-
-ReactDOM.render(<App />, document.getElementById('app'));
+const container = document.getElementById('app');
+if (!container) throw new Error('Missing panel root element.');
+createRoot(container).render(<App />);

@@ -1,11 +1,11 @@
 <?php
 
-namespace Pterodactyl\Tests\Integration\Api\Application\Servers;
+namespace ravensrc\Tests\Integration\Api\Application\Servers;
 
+use ravensrc\Models\Server;
 use Illuminate\Http\Response;
-use Pterodactyl\Models\Server;
-use Pterodactyl\Repositories\Wings\DaemonServerRepository;
-use Pterodactyl\Tests\Integration\Api\Application\ApplicationApiIntegrationTestCase;
+use ravensrc\Repositories\Wings\DaemonServerRepository;
+use ravensrc\Tests\Integration\Api\Application\ApplicationApiIntegrationTestCase;
 
 class ServerManagementControllerTest extends ApplicationApiIntegrationTestCase
 {

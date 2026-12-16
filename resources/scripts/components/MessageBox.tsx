@@ -1,67 +1,56 @@
 import * as React from 'react';
-import tw, { TwStyle } from 'twin.macro';
+import { CircleAlert, CircleCheck, X, Info, TriangleAlert } from 'lucide-react';
 import styled from 'styled-components/macro';
 
 export type FlashMessageType = 'success' | 'info' | 'warning' | 'error';
 
 interface Props {
+    onDismiss?: () => void;
     title?: string;
     children: string;
     type?: FlashMessageType;
 }
 
-const styling = (type?: FlashMessageType): TwStyle | string => {
-    switch (type) {
-        case 'error':
-            return tw`bg-red-600 border-red-800`;
-        case 'info':
-            return tw`bg-primary-600 border-primary-800`;
-        case 'success':
-            return tw`bg-green-600 border-green-800`;
-        case 'warning':
-            return tw`bg-yellow-600 border-yellow-800`;
-        default:
-            return '';
-    }
-};
+const icons = { success: CircleCheck, error: CircleAlert, warning: TriangleAlert, info: Info };
+const colors = { success: 'var(--good)', error: 'var(--danger)', warning: 'var(--warn)', info: 'var(--second)' };
 
-const getBackground = (type?: FlashMessageType): TwStyle | string => {
-    switch (type) {
-        case 'error':
-            return tw`bg-red-500`;
-        case 'info':
-            return tw`bg-primary-500`;
-        case 'success':
-            return tw`bg-green-500`;
-        case 'warning':
-            return tw`bg-yellow-500`;
-        default:
-            return '';
+const Container = styled.div<{ $type: FlashMessageType }>`
+    --tone: ${(p) => colors[p.$type]};
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: color-mix(in srgb, var(--tone) 8%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--tone) 28%, var(--line));
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--second);
+    overflow-wrap: anywhere;
+    svg {
+        color: var(--tone);
+        margin-top: 2px;
     }
-};
-
-const Container = styled.div<{ $type?: FlashMessageType }>`
-    ${tw`p-2 border items-center leading-normal rounded flex w-full text-sm text-white`};
-    ${(props) => styling(props.$type)};
+    strong {
+        display: block;
+        font-weight: 550;
+        color: var(--tone);
+    }
 `;
-Container.displayName = 'MessageBox.Container';
 
-const MessageBox = ({ title, children, type }: Props) => (
-    <Container css={tw`lg:inline-flex`} $type={type} role={'alert'}>
-        {title && (
-            <span
-                className={'title'}
-                css={[
-                    tw`flex rounded-full uppercase px-2 py-1 text-xs font-bold mr-3 leading-none`,
-                    getBackground(type),
-                ]}
-            >
-                {title}
-            </span>
-        )}
-        <span css={tw`mr-2 text-left flex-auto`}>{children}</span>
-    </Container>
-);
-MessageBox.displayName = 'MessageBox';
-
+const MessageBox = ({ title, children, onDismiss, type = 'info' }: Props) => {
+    const Icon = icons[type] || Info;
+    return (
+        <Container $type={type} role='alert'>
+            <Icon size={17} />
+            <div>
+                {title && <strong>{title}</strong>}
+                {children}
+            </div>
+            {onDismiss && (
+                <button type='button' style={{ marginLeft: 'auto' }} onClick={onDismiss} aria-label='Dismiss message'>
+                    <X size={16} />
+                </button>
+            )}
+        </Container>
+    );
+};
 export default MessageBox;

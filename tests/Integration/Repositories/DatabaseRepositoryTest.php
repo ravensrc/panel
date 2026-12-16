@@ -1,14 +1,14 @@
 <?php
 
-namespace Pterodactyl\Tests\Integration\Repositories;
+namespace ravensrc\Tests\Integration\Repositories;
 
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Connection;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\MySqlConnection;
-use Pterodactyl\Tests\Integration\IntegrationTestCase;
-use Pterodactyl\Repositories\Eloquent\DatabaseRepository;
+use ravensrc\Tests\Integration\IntegrationTestCase;
+use ravensrc\Repositories\Eloquent\DatabaseRepository;
 
 /**
  * Runs the repository against the real test database server, the same way it runs

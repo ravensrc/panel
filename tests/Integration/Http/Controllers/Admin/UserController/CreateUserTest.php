@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Tests\Integration\Http\Controllers\Admin\UserController;
+namespace ravensrc\Tests\Integration\Http\Controllers\Admin\UserController;
 
-use Pterodactyl\Models\User;
-use Pterodactyl\Tests\Integration\Http\HttpTestCase;
+use ravensrc\Models\User;
+use ravensrc\Tests\Integration\Http\HttpTestCase;
 
 class CreateUserTest extends HttpTestCase
 {

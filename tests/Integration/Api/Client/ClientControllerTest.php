@@ -1,16 +1,77 @@
 <?php
 
-namespace Pterodactyl\Tests\Integration\Api\Client;
+namespace ravensrc\Tests\Integration\Api\Client;
 
 use Ramsey\Uuid\Uuid;
-use Pterodactyl\Models\User;
-use Pterodactyl\Models\Server;
-use Pterodactyl\Models\Subuser;
-use Pterodactyl\Models\Allocation;
-use Pterodactyl\Models\Permission;
+use ravensrc\Models\User;
+use ravensrc\Models\Server;
+use ravensrc\Models\Subuser;
+use ravensrc\Models\Allocation;
+use ravensrc\Models\Permission;
 
 class ClientControllerTest extends ClientApiIntegrationTestCase
 {
+    public function testAccessibleServerCountsAndNodeProjectionStayScopedWithMultipleSubusers(): void
+    {
+        $owner = User::factory()->create();
+        $first = $this->createServerModel(['user_id' => $owner->id]);
+        $other = $this->createServerModel();
+        foreach (User::factory()->count(2)->create() as $guest) {
+            Subuser::query()->create([
+                'user_id' => $guest->id,
+                'server_id' => $first->id,
+                'permissions' => [Permission::ACTION_WEBSOCKET_CONNECT],
+            ]);
+        }
+
+        $this->assertSame(1, $owner->accessibleServers()->count());
+        $this->assertSame([$first->node_id], $owner->accessibleServers()->distinct()->pluck('servers.node_id')->all());
+        $this->assertFalse($owner->accessibleServers()->whereKey($other->id)->exists());
+    }
+
+    public function testSharedEggValuesStayScopedToTheirServer(): void
+    {
+        $owner = User::factory()->create();
+        $first = $this->createServerModel(['user_id' => $owner->id]);
+        $second = $this->createServerModel(['user_id' => $owner->id, 'egg_id' => $first->egg_id]);
+        $variable = $first->egg->variables()->where('user_viewable', true)->firstOrFail();
+        foreach ([$first, $second] as $server) {
+            $server->update(['startup' => '{{' . $variable->env_variable . '}}']);
+            \ravensrc\Models\ServerVariable::query()->updateOrCreate(
+                ['server_id' => $server->id, 'variable_id' => $variable->id],
+                ['variable_value' => $server->uuid]
+            );
+        }
+
+        $connection = $first->getConnection();
+        $connection->enableQueryLog();
+        try {
+            $response = $this->actingAs($owner)->getJson('/api/client')->assertOk();
+            $queries = collect($connection->getQueryLog())->pluck('query');
+            $this->assertCount(1, $queries->filter(fn (string $query) => str_contains($query, 'server_variables')));
+        } finally {
+            $connection->disableQueryLog();
+            $connection->flushQueryLog();
+        }
+
+        $rows = collect($response->json('data'))->pluck('attributes.invocation', 'attributes.uuid');
+        foreach ([$first, $second] as $server) {
+            $this->assertSame($server->uuid, $rows->get($server->uuid));
+        }
+    }
+
+    public static function pageSizes(): array
+    {
+        return [[0, 1], [-1, 1], [101, 100]];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('pageSizes')]
+    public function testServerListBoundsPageSize(int $requested, int $size): void
+    {
+        $this->actingAs(User::factory()->create())->getJson('/api/client?per_page=' . $requested)
+            ->assertOk()->assertJsonPath('meta.pagination.per_page', $size);
+    }
+
     /**
      * Test that only the servers a logged-in user is assigned to are returned by the
      * API endpoint. Obviously there are cases such as being an administrator or being
@@ -19,10 +80,10 @@ class ClientControllerTest extends ClientApiIntegrationTestCase
      */
     public function testOnlyLoggedInUsersServersAreReturned()
     {
-        /** @var \Pterodactyl\Models\User[] $users */
+        /** @var User[] $users */
         $users = User::factory()->times(3)->create();
 
-        /** @var \Pterodactyl\Models\Server[] $servers */
+        /** @var Server[] $servers */
         $servers = [
             $this->createServerModel(['user_id' => $users[0]->id]),
             $this->createServerModel(['user_id' => $users[1]->id]),
@@ -46,11 +107,11 @@ class ClientControllerTest extends ClientApiIntegrationTestCase
      */
     public function testServersAreFilteredUsingNameAndUuidInformation()
     {
-        /** @var \Pterodactyl\Models\User[] $users */
+        /** @var User[] $users */
         $users = User::factory()->times(2)->create();
         $users[0]->update(['root_admin' => true]);
 
-        /** @var \Pterodactyl\Models\Server[] $servers */
+        /** @var Server[] $servers */
         $servers = [
             $this->createServerModel(['user_id' => $users[0]->id, 'name' => 'Julia']),
             $this->createServerModel(['user_id' => $users[1]->id, 'uuidShort' => '12121212', 'name' => 'Janice']),
@@ -142,7 +203,7 @@ class ClientControllerTest extends ClientApiIntegrationTestCase
      */
     public function testServersUserIsASubuserOfAreReturned()
     {
-        /** @var \Pterodactyl\Models\User[] $users */
+        /** @var User[] $users */
         $users = User::factory()->times(3)->create();
         $servers = [
             $this->createServerModel(['user_id' => $users[0]->id]),
@@ -173,7 +234,7 @@ class ClientControllerTest extends ClientApiIntegrationTestCase
      */
     public function testFilterOnlyOwnerServers()
     {
-        /** @var \Pterodactyl\Models\User[] $users */
+        /** @var User[] $users */
         $users = User::factory()->times(3)->create();
         $servers = [
             $this->createServerModel(['user_id' => $users[0]->id]),
@@ -222,7 +283,7 @@ class ClientControllerTest extends ClientApiIntegrationTestCase
      */
     public function testOnlyAdminLevelServersAreReturned()
     {
-        /** @var \Pterodactyl\Models\User[] $users */
+        /** @var User[] $users */
         $users = User::factory()->times(4)->create();
         $users[0]->update(['root_admin' => true]);
 
@@ -257,7 +318,7 @@ class ClientControllerTest extends ClientApiIntegrationTestCase
      */
     public function testAllServersAreReturnedToAdmin()
     {
-        /** @var \Pterodactyl\Models\User[] $users */
+        /** @var User[] $users */
         $users = User::factory()->times(4)->create();
         $users[0]->update(['root_admin' => true]);
 
@@ -288,7 +349,7 @@ class ClientControllerTest extends ClientApiIntegrationTestCase
     #[\PHPUnit\Framework\Attributes\DataProvider('filterTypeDataProvider')]
     public function testNoServersAreReturnedIfAdminFilterIsPassedByRegularUser(string $type)
     {
-        /** @var \Pterodactyl\Models\User[] $users */
+        /** @var User[] $users */
         $users = User::factory()->times(3)->create();
 
         $this->createServerModel(['user_id' => $users[0]->id]);

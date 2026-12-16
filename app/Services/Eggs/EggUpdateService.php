@@ -1,10 +1,10 @@
 <?php
 
-namespace Pterodactyl\Services\Eggs;
+namespace ravensrc\Services\Eggs;
 
-use Pterodactyl\Models\Egg;
-use Pterodactyl\Contracts\Repository\EggRepositoryInterface;
-use Pterodactyl\Exceptions\Service\Egg\NoParentConfigurationFoundException;
+use ravensrc\Models\Egg;
+use ravensrc\Contracts\Repository\EggRepositoryInterface;
+use ravensrc\Exceptions\Service\Egg\NoParentConfigurationFoundException;
 
 class EggUpdateService
 {
@@ -18,15 +18,24 @@ class EggUpdateService
     /**
      * Update a service option.
      *
-     * @throws \Pterodactyl\Exceptions\Model\DataValidationException
-     * @throws \Pterodactyl\Exceptions\Repository\RecordNotFoundException
+     * @throws \ravensrc\Exceptions\Model\DataValidationException
+     * @throws \ravensrc\Exceptions\Repository\RecordNotFoundException
      * @throws NoParentConfigurationFoundException
      */
     public function handle(Egg $egg, array $data): void
     {
         if (!is_null(array_get($data, 'config_from'))) {
+            $parent = (int) $data['config_from'];
+            $seen = [$egg->id];
+            while ($parent) {
+                if (in_array($parent, $seen, true)) {
+                    throw new NoParentConfigurationFoundException('An egg cannot inherit from itself.');
+                }
+                $seen[] = $parent;
+                $parent = Egg::whereKey($parent)->value('config_from');
+            }
             $results = $this->repository->findCountWhere([
-                ['nest_id', '=', $egg->nest_id],
+
                 ['id', '=', array_get($data, 'config_from')],
             ]);
 

@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Facades;
+namespace ravensrc\Facades;
 
 use Illuminate\Support\Facades\Facade;
-use Pterodactyl\Services\Activity\ActivityLogBatchService;
+use ravensrc\Services\Activity\ActivityLogBatchService;
 
 class LogBatch extends Facade
 {

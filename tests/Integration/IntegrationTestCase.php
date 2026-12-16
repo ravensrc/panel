@@ -1,22 +1,20 @@
 <?php
 
-namespace Pterodactyl\Tests\Integration;
+namespace ravensrc\Tests\Integration;
 
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
-use Pterodactyl\Tests\TestCase;
+use ravensrc\Tests\TestCase;
+use ravensrc\Events\ActivityLogged;
 use Illuminate\Support\Facades\Event;
-use Pterodactyl\Events\ActivityLogged;
-use Pterodactyl\Tests\Assertions\AssertsActivityLogged;
-use Pterodactyl\Tests\Traits\Integration\CreatesTestModels;
-use Pterodactyl\Transformers\Api\Application\BaseTransformer;
+use ravensrc\Tests\Assertions\AssertsActivityLogged;
+use ravensrc\Tests\Traits\Integration\CreatesTestModels;
+use ravensrc\Transformers\Api\Application\BaseTransformer;
 
 abstract class IntegrationTestCase extends TestCase
 {
     use CreatesTestModels;
     use AssertsActivityLogged;
-
-    protected array $connectionsToTransact = ['mysql'];
 
     protected $defaultHeaders = [
         'Accept' => 'application/json',

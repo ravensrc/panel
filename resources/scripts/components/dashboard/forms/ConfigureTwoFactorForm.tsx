@@ -33,9 +33,9 @@ export default () => {
             <p css={tw`text-sm`}>
                 {isEnabled
                     ? 'Two-step verification is currently enabled on your account.'
-                    : 'You do not currently have two-step verification enabled on your account. Click the button below to begin configuring it.'}
+                    : 'Add an authenticator app to protect new sign-ins.'}
             </p>
-            <div css={tw`mt-6`}>
+            <div css={tw`mt-2`}>
                 {isEnabled ? (
                     <Button.Danger onClick={() => setVisible('disable')}>Disable Two-Step</Button.Danger>
                 ) : (

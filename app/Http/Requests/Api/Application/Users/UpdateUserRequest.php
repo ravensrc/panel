@@ -1,8 +1,8 @@
 <?php
 
-namespace Pterodactyl\Http\Requests\Api\Application\Users;
+namespace ravensrc\Http\Requests\Api\Application\Users;
 
-use Pterodactyl\Models\User;
+use ravensrc\Models\User;
 
 class UpdateUserRequest extends StoreUserRequest
 {

@@ -1,72 +1,38 @@
 @extends('layouts.admin')
-
-@section('title')
-    Application API
-@endsection
-
+@section('title','Application API')
 @section('content-header')
-    <h1>Application API<small>Control access credentials for managing this Panel via the API.</small></h1>
-    <ol class="breadcrumb">
-        <li><a href="{{ route('admin.index') }}">Admin</a></li>
-        <li class="active">Application API</li>
-    </ol>
+<h1>Application credentials</h1>
 @endsection
-
 @section('content')
-    <div class="row">
-        <div class="col-xs-12">
-            <div class="box box-primary">
-                <div class="box-header with-border">
-                    <h3 class="box-title">Credentials List</h3>
-                    <div class="box-tools">
-                        <a href="{{ route('admin.api.new') }}" class="btn btn-sm btn-primary">Create New</a>
-                    </div>
-                </div>
-                <div class="box-body table-responsive no-padding">
-                    <table class="table table-hover">
-                        <tr>
-                            <th>Key</th>
-                            <th>Memo</th>
-                            <th>Last Used</th>
-                            <th>Created</th>
-                            <th>Created by</th>
-                            <th></th>
-                        </tr>
-                        @foreach($keys as $key)
-                            <tr>
-                                <td><code>
-                                    @if (Auth::user()->is($key->user))
-                                        {{ $key->identifier . decrypt($key->token) }}
-                                    @else
-                                        {{ $key->identifier . '****' }}
-                                    @endif
-                                </code></td>
-                                <td>{{ $key->memo }}</td>
-                                <td>
-                                    @if(!is_null($key->last_used_at))
-                                        @datetimeHuman($key->last_used_at)
-                                    @else
-                                        &mdash;
-                                    @endif
-                                </td>
-                                <td>@datetimeHuman($key->created_at)</td>
-                                <td>
-                                    <a href="{{ route('admin.users.view', $key->user->id) }}">{{ $key->user->username }}</a>
-                                </td>
-                                <td>
-                                    <a href="#" data-action="revoke-key" data-attr="{{ $key->identifier }}">
-                                        <i class="fa fa-trash-o text-danger"></i>
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-@endsection
+<section class="register">
+<div class="controls">
+<div class="tools"><input class="control" type="search" data-find aria-label="Find credential" placeholder="Filter by memo or owner"><output></output></div>
+<a href="{{ route('admin.api.new') }}" class="action primary">Create credential</a>
+</div>
+<div class="scroll"><table class="records"><thead><tr><th>Credential</th><th>Owner</th><th>Created</th><th>Last used</th><th>Access</th></tr></thead><tbody>
+@forelse($keys as $key)
+<tr>
+<td><b>{{ $key->memo }}</b><small>{{ $key->identifier }}</small>
+@if(Auth::user()->is($key->user))
+<details><summary>Reveal key</summary><code>{{ $key->identifier . decrypt($key->token) }}</code></details>
+@endif</td>
 
+<td><a href="{{ route('admin.users.view',$key->user->id) }}">{{ $key->user->username }}</a></td>
+
+<td>@datetimeHuman($key->created_at)</td>
+
+<td>@if($key->last_used_at) @datetimeHuman($key->last_used_at) @else Never @endif</td>
+
+<td><button class="action danger" data-action="revoke-key" data-attr="{{ $key->identifier }}">Revoke</button></td>
+</tr>
+@empty
+<tr class="blank"><td colspan="5"><i class="ui-icon i-search"></i>
+<p>No credentials issued. Create an application key for a trusted integration and limit it to the permissions it needs.</p>
+</td></tr>
+@endforelse
+</tbody></table></div>
+</section>
+@endsection
 @section('footer-scripts')
     @parent
     <script>
@@ -74,7 +40,7 @@
             $('[data-action="revoke-key"]').click(function (event) {
                 var self = $(this);
                 event.preventDefault();
-                swal({
+                ravenPrompt({
                     type: 'error',
                     title: 'Revoke API Key',
                     text: 'Once this API key is revoked any applications currently using it will stop working.',
@@ -92,7 +58,7 @@
                             'X-CSRF-TOKEN': '{{ csrf_token() }}'
                         }
                     }).done(function () {
-                        swal({
+                        ravenPrompt({
                             type: 'success',
                             title: '',
                             text: 'API Key has been revoked.'
@@ -100,7 +66,7 @@
                         self.parent().parent().slideUp();
                     }).fail(function (jqXHR) {
                         console.error(jqXHR);
-                        swal({
+                        ravenPrompt({
                             type: 'error',
                             title: 'Whoops!',
                             text: 'An error occurred while attempting to revoke this key.'

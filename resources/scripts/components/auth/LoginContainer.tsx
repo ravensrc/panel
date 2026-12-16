@@ -1,112 +1,105 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { signInWithPasskey } from '@/api/auth/passkeys';
+import useFlash from '@/plugins/useFlash';
+import React from 'react';
 import { Link, RouteComponentProps } from 'react-router-dom';
 import login from '@/api/auth/login';
 import LoginFormContainer from '@/components/auth/LoginFormContainer';
-import { useStoreState } from 'easy-peasy';
-import { Formik, FormikHelpers } from 'formik';
+import { Field as FormikField, Formik } from 'formik';
 import { object, string } from 'yup';
 import Field from '@/components/elements/Field';
-import tw from 'twin.macro';
+import { Fingerprint } from 'lucide-react';
 import Button from '@/components/elements/Button';
-import Reaptcha from 'reaptcha';
-import useFlash from '@/plugins/useFlash';
+import useCaptcha from './useCaptcha';
 
 interface Values {
     username: string;
     password: string;
+    remember: boolean;
 }
 
 const LoginContainer = ({ history }: RouteComponentProps) => {
-    const ref = useRef<Reaptcha>(null);
-    const [token, setToken] = useState('');
-
-    const { clearFlashes, clearAndAddHttpError } = useFlash();
-    const { enabled: recaptchaEnabled, siteKey } = useStoreState((state) => state.settings.data!.recaptcha);
-
-    useEffect(() => {
+    const [waiting, setWaiting] = React.useState(false);
+    const { addError, clearFlashes } = useFlash();
+    async function passkey(remember: boolean) {
         clearFlashes();
-    }, []);
-
-    const onSubmit = (values: Values, { setSubmitting }: FormikHelpers<Values>) => {
-        clearFlashes();
-
-        // If there is no token in the state yet, request the token and then abort this submit request
-        // since it will be re-submitted when the recaptcha data is returned by the component.
-        if (recaptchaEnabled && !token) {
-            ref.current!.execute().catch((error) => {
-                console.error(error);
-
-                setSubmitting(false);
-                clearAndAddHttpError({ error });
+        setWaiting(true);
+        try {
+            const response = await signInWithPasskey(remember);
+            if (response.complete) window.location.assign(response.intended || '/');
+            else history.replace('/auth/login/checkpoint', { token: response.confirmation_token });
+        } catch (error) {
+            addError({
+                message:
+                    error instanceof DOMException
+                        ? 'Passkey request cancelled or unavailable.'
+                        : error instanceof Error && !('response' in error)
+                        ? error.message
+                        : 'Passkey sign-in failed. Please try again.',
             });
-
-            return;
+        } finally {
+            setWaiting(false);
         }
+    }
+    const { captcha, withCaptcha } = useCaptcha();
 
-        login({ ...values, recaptchaData: token })
-            .then((response) => {
-                if (response.complete) {
-                    // @ts-expect-error this is valid
-                    window.location = response.intended || '/';
-                    return;
-                }
+    const onSubmit = (values: Values) =>
+        withCaptcha(async (token) => {
+            const response = await login({ ...values, recaptchaData: token });
+            if (response.complete) {
+                window.location.assign(response.intended || '/');
+                return;
+            }
 
-                history.replace('/auth/login/checkpoint', { token: response.confirmationToken });
-            })
-            .catch((error) => {
-                console.error(error);
-
-                setToken('');
-                if (ref.current) ref.current.reset();
-
-                setSubmitting(false);
-                clearAndAddHttpError({ error });
-            });
-    };
+            history.replace('/auth/login/checkpoint', { token: response.confirmationToken });
+        });
 
     return (
         <Formik
             onSubmit={onSubmit}
-            initialValues={{ username: '', password: '' }}
+            initialValues={{ username: '', password: '', remember: false }}
             validationSchema={object().shape({
                 username: string().required('A username or email must be provided.'),
                 password: string().required('Please enter your account password.'),
             })}
         >
-            {({ isSubmitting, setSubmitting, submitForm }) => (
-                <LoginFormContainer title={'Login to Continue'} css={tw`w-full flex`}>
-                    <Field light type={'text'} label={'Username or Email'} name={'username'} disabled={isSubmitting} />
-                    <div css={tw`mt-6`}>
-                        <Field light type={'password'} label={'Password'} name={'password'} disabled={isSubmitting} />
-                    </div>
-                    <div css={tw`mt-6`}>
-                        <Button type={'submit'} size={'xlarge'} isLoading={isSubmitting} disabled={isSubmitting}>
-                            Login
-                        </Button>
-                    </div>
-                    {recaptchaEnabled && (
-                        <Reaptcha
-                            ref={ref}
-                            size={'invisible'}
-                            sitekey={siteKey || '_invalid_key'}
-                            onVerify={(response) => {
-                                setToken(response);
-                                submitForm();
-                            }}
-                            onExpire={() => {
-                                setSubmitting(false);
-                                setToken('');
-                            }}
+            {({ isSubmitting, values }) => (
+                <LoginFormContainer title='Sign in'>
+                    <button
+                        className='passkey'
+                        type='button'
+                        disabled={waiting || isSubmitting}
+                        onClick={() => passkey(values.remember)}
+                    >
+                        <Fingerprint size={17} />
+                        {waiting ? 'Checking passkey...' : 'Sign in with a passkey'}
+                    </button>
+                    <div className='divider'>or use your password</div>
+                    <Field
+                        type='text'
+                        label='Email or username'
+                        name='username'
+                        autoComplete='username'
+                        disabled={isSubmitting || waiting}
+                    />
+                    <div className='password-field'>
+                        <div>
+                            <label htmlFor='password'>Password</label>
+                            <Link to='/auth/password'>Forgot password?</Link>
+                        </div>
+                        <Field
+                            type='password'
+                            name='password'
+                            autoComplete='current-password'
+                            disabled={isSubmitting || waiting}
                         />
-                    )}
-                    <div css={tw`mt-6 text-center`}>
-                        <Link
-                            to={'/auth/password'}
-                            css={tw`text-xs text-neutral-500 tracking-wide no-underline uppercase hover:text-neutral-600`}
-                        >
-                            Forgot password?
-                        </Link>
                     </div>
+                    <label className='remember'>
+                        <FormikField type='checkbox' name='remember' disabled={isSubmitting || waiting} /> Remember me
+                    </label>
+                    <Button type='submit' size='xlarge' isLoading={isSubmitting} disabled={isSubmitting || waiting}>
+                        Sign in
+                    </Button>
+                    {captcha}
                 </LoginFormContainer>
             )}
         </Formik>

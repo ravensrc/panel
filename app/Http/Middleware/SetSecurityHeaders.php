@@ -1,24 +1,18 @@
 <?php
 
-namespace Pterodactyl\Http\Middleware;
+namespace ravensrc\Http\Middleware;
 
 use Illuminate\Http\Request;
 
 class SetSecurityHeaders
 {
-    /**
-     * Ideally we move away from X-Frame-Options/X-XSS-Protection and implement a
-     * proper standard CSP, but I can guarantee that will break for a lot of folks
-     * using custom plugins and who knows what image embeds.
-     *
-     * We'll circle back to that at a later date when it can be more fully controlled
-     * by the admin to support those cases without too much trouble.
-     */
     private static array $headers = [
         'X-Frame-Options' => 'DENY',
+        'Content-Security-Policy' => "base-uri 'self'; object-src 'none'; frame-ancestors 'none'",
+        'Permissions-Policy' => 'camera=(), microphone=(), geolocation=()',
         'X-Content-Type-Options' => 'nosniff',
         'X-XSS-Protection' => '1; mode=block',
-        'Referrer-Policy' => 'no-referrer-when-downgrade',
+        'Referrer-Policy' => 'strict-origin-when-cross-origin',
     ];
 
     /**
@@ -32,7 +26,7 @@ class SetSecurityHeaders
     {
         $response = $next($request);
 
-        foreach (static::$headers as $key => $value) {
+        foreach (self::$headers as $key => $value) {
             if (! $response->headers->has($key)) {
                 $response->headers->set($key, $value);
             }

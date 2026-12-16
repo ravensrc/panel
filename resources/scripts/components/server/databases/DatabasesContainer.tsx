@@ -1,3 +1,5 @@
+import { Database as SectionIcon } from 'lucide-react';
+import ResourceIndex from '@/components/elements/ResourceIndex';
 import React, { useEffect, useState } from 'react';
 import getServerDatabases from '@/api/server/databases/getServerDatabases';
 import { ServerContext } from '@/state/server';
@@ -38,40 +40,51 @@ export default () => {
 
     return (
         <ServerContentBlock title={'Databases'}>
+            <div className='resource-intro'>
+                <SectionIcon size={22} />
+                <div>
+                    <h2>Database access</h2>
+                    <p>
+                        Use separate credentials for each application. Limit remote connections to hosts that need
+                        access.
+                    </p>
+                </div>
+                {!loading && (
+                    <Can action={'database.create'}>
+                        <div css={tw`flex items-center justify-end`}>
+                            {databaseLimit > 0 && databaseLimit > databases.length && <CreateDatabaseButton />}
+                        </div>
+                    </Can>
+                )}
+            </div>
             <FlashMessageRender byKey={'databases'} css={tw`mb-4`} />
             {!databases.length && loading ? (
                 <Spinner size={'large'} centered />
             ) : (
-                <Fade timeout={150}>
+                <Fade>
                     <>
                         {databases.length > 0 ? (
-                            databases.map((database, index) => (
-                                <DatabaseRow
-                                    key={database.id}
-                                    database={database}
-                                    className={index > 0 ? 'mt-1' : undefined}
-                                />
-                            ))
+                            <ResourceIndex
+                                items={databases}
+                                label='databases'
+                                describe={(d) => d.name + ' ' + d.username}
+                                limit={databaseLimit}
+                            >
+                                {(database, index) => (
+                                    <DatabaseRow
+                                        key={database.id}
+                                        database={database}
+                                        className={index > 0 ? 'mt-1' : undefined}
+                                    />
+                                )}
+                            </ResourceIndex>
                         ) : (
-                            <p css={tw`text-center text-sm text-neutral-300`}>
+                            <p className='empty-state'>
                                 {databaseLimit > 0
-                                    ? 'It looks like you have no databases.'
+                                    ? 'No databases created.'
                                     : 'Databases cannot be created for this server.'}
                             </p>
                         )}
-                        <Can action={'database.create'}>
-                            <div css={tw`mt-6 flex items-center justify-end`}>
-                                {databaseLimit > 0 && databases.length > 0 && (
-                                    <p css={tw`text-sm text-neutral-300 mb-4 sm:mr-6 sm:mb-0`}>
-                                        {databases.length} of {databaseLimit} databases have been allocated to this
-                                        server.
-                                    </p>
-                                )}
-                                {databaseLimit > 0 && databaseLimit !== databases.length && (
-                                    <CreateDatabaseButton css={tw`flex justify-end mt-6`} />
-                                )}
-                            </div>
-                        </Can>
                     </>
                 </Fade>
             )}

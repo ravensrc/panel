@@ -9,16 +9,18 @@ export interface LoginResponse {
 export interface LoginData {
     username: string;
     password: string;
+    remember?: boolean;
     recaptchaData?: string | null;
 }
 
-export default ({ username, password, recaptchaData }: LoginData): Promise<LoginResponse> => {
+export default ({ username, password, remember, recaptchaData }: LoginData): Promise<LoginResponse> => {
     return new Promise((resolve, reject) => {
         http.get('/sanctum/csrf-cookie')
             .then(() =>
                 http.post('/auth/login', {
                     user: username,
                     password,
+                    remember,
                     'g-recaptcha-response': recaptchaData,
                 })
             )

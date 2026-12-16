@@ -1,16 +1,16 @@
 <?php
 
-namespace Pterodactyl\Http\Controllers\Api\Client\Servers;
+namespace ravensrc\Http\Controllers\Api\Client\Servers;
 
-use Pterodactyl\Models\Server;
-use Pterodactyl\Facades\Activity;
-use Pterodactyl\Services\Servers\StartupCommandService;
-use Pterodactyl\Repositories\Eloquent\ServerVariableRepository;
-use Pterodactyl\Transformers\Api\Client\EggVariableTransformer;
-use Pterodactyl\Http\Controllers\Api\Client\ClientApiController;
+use ravensrc\Models\Server;
+use ravensrc\Facades\Activity;
+use ravensrc\Services\Servers\StartupCommandService;
+use ravensrc\Repositories\Eloquent\ServerVariableRepository;
+use ravensrc\Transformers\Api\Client\EggVariableTransformer;
+use ravensrc\Http\Controllers\Api\Client\ClientApiController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Pterodactyl\Http\Requests\Api\Client\Servers\Startup\GetStartupRequest;
-use Pterodactyl\Http\Requests\Api\Client\Servers\Startup\UpdateStartupVariableRequest;
+use ravensrc\Http\Requests\Api\Client\Servers\Startup\GetStartupRequest;
+use ravensrc\Http\Requests\Api\Client\Servers\Startup\UpdateStartupVariableRequest;
 
 class StartupController extends ClientApiController
 {
@@ -25,8 +25,23 @@ class StartupController extends ClientApiController
     }
 
     /**
-     * Returns the startup information for the server including all the variables.
+     * Update the container command without expanding or recording variable values.
      */
+    public function command(\ravensrc\Http\Requests\Api\Client\Servers\Startup\UpdateCommandRequest $request, Server $server): array
+    {
+        $value = $request->boolean('reset') ? $server->egg->startup : $request->input('command');
+        if (!is_string($value) || trim($value) === '') {
+            throw new BadRequestHttpException('This egg has no default command.');
+        }
+        if (!$request->boolean('reset') && $server->egg->variables()->where('user_viewable', false)->exists()) {
+            throw new BadRequestHttpException('An administrator must edit commands for eggs with hidden variables.');
+        }
+        $server->forceFill(['startup' => $value])->saveOrFail();
+        Activity::event('server:startup.command')->property('reset', $request->boolean('reset'))->log();
+
+        return ['command' => $value];
+    }
+
     public function index(GetStartupRequest $request, Server $server): array
     {
         $startup = $this->startupCommandService->handle($server);
@@ -47,8 +62,8 @@ class StartupController extends ClientApiController
      * Updates a single variable for a server.
      *
      * @throws \Illuminate\Validation\ValidationException
-     * @throws \Pterodactyl\Exceptions\Model\DataValidationException
-     * @throws \Pterodactyl\Exceptions\Repository\RecordNotFoundException
+     * @throws \ravensrc\Exceptions\Model\DataValidationException
+     * @throws \ravensrc\Exceptions\Repository\RecordNotFoundException
      */
     public function update(UpdateStartupVariableRequest $request, Server $server): array
     {
@@ -82,8 +97,6 @@ class StartupController extends ClientApiController
                 ->subject($variable)
                 ->property([
                     'variable' => $variable->env_variable,
-                    'old' => $original,
-                    'new' => $request->input('value') ?? '',
                 ])
                 ->log();
         }

@@ -1,9 +1,9 @@
 <?php
 
-namespace Pterodactyl\Services\Servers;
+namespace ravensrc\Services\Servers;
 
-use Pterodactyl\Models\Mount;
-use Pterodactyl\Models\Server;
+use ravensrc\Models\Mount;
+use ravensrc\Models\Server;
 
 class ServerConfigurationStructureService
 {

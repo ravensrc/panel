@@ -1,12 +1,12 @@
 <?php
 
-namespace Pterodactyl\Console\Commands\Schedule;
+namespace ravensrc\Console\Commands\Schedule;
 
+use ravensrc\Models\Schedule;
 use Illuminate\Console\Command;
-use Pterodactyl\Models\Schedule;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Database\Eloquent\Builder;
-use Pterodactyl\Services\Schedules\ProcessScheduleService;
+use ravensrc\Services\Schedules\ProcessScheduleService;
 
 class ProcessRunnableCommand extends Command
 {
@@ -50,8 +50,6 @@ class ProcessRunnableCommand extends Command
      * Processes a given schedule and logs and errors encountered the console output. This should
      * never throw an exception out, otherwise you'll end up killing the entire run group causing
      * any other schedules to not process correctly.
-     *
-     * @see https://github.com/pterodactyl/panel/issues/2609
      */
     protected function processSchedule(Schedule $schedule)
     {
