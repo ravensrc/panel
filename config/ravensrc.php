@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 return [
     /*
@@ -194,4 +194,3 @@ return [
         'new_server_identifiers' => (bool) env('RAVENSRC_USE_SERVER_IDENTIFIERS', false),
     ],
 ];
-
