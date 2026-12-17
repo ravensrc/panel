@@ -1,6 +1,6 @@
 # Contributing
 
-Target the `develop` branch. Follow [BUILDING.md](BUILDING.md) to set up a local checkout and run checks.
+Please follow our [code of conduct](CODE_OF_CONDUCT.md). Target the `develop` branch. Follow [BUILDING.md](BUILDING.md) to set up a local checkout and run checks.
 
 RavenSRC Panel is a community project. All contributions to both Panel and Wings are welcome, whether it's new features or bug fixes.
 
@@ -11,10 +11,7 @@ others who are using the software and not publicly disclose security issues. Ple
 for information on how to report security issues to the team.
 
 ## Contact Us
-You can find us in a couple places online. First and foremost, we're active right here on GitHub. If you encounter a
-bug or other problems, open an issue on here for us to take a look at it. Please make use of
-our [GitHub Discussions](https://github.com/RavenSRC/Panel/discussions)
-for any feature requests, general questions, or help with the software.
+Search [Panel issues](https://github.com/RavenSRC/panel/issues) for an existing report before filing a bug. Include the Panel and Wings versions, steps to reproduce the problem, and the expected and actual results. Redact credentials and personal data. For feature proposals or setup questions, contact [support@ravensrc.net](mailto:support@ravensrc.net).
 
 You can also find more information on [ravensrc.net](https://ravensrc.net).
 

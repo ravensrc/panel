@@ -25,7 +25,7 @@ The Panel includes templates for Minecraft, Rust, ARK, Garry’s Mod, Team Fortr
 
 ## Help and contributions
 
-Report Panel bugs in [GitHub Issues](https://github.com/RavenSRC/panel/issues). For security concerns, follow the [private reporting instructions](SECURITY.md). If you’d like to contribute, read the [contributing guide](CONTRIBUTING.md).
+Report Panel bugs in [GitHub Issues](https://github.com/RavenSRC/panel/issues). For security concerns, follow the [private reporting instructions](SECURITY.md). If you’d like to contribute, read the [contributing guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License and attribution
 
