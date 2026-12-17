@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 return [
     /*
@@ -92,7 +92,7 @@ return [
 
     'cdn' => [
         'cache_time' => 60,
-        'url' => 'https://cdn.ravensrc.net/releases/latest.json',
+        'url' => 'https://releases.ravensrc.net/latest.json',
     ],
 
     /*
@@ -194,3 +194,4 @@ return [
         'new_server_identifiers' => (bool) env('RAVENSRC_USE_SERVER_IDENTIFIERS', false),
     ],
 ];
+
