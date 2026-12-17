@@ -7,10 +7,16 @@
 - Added panel and Wings health monitoring, independent eggs, custom egg artwork and an application picker for server creation.
 - Switched frontend builds to Vite and npm. Fresh installs use a shared database baseline for MySQL and MariaDB.
 
-### Known validation limitations
+### Validation
 
-- The Linux Docker build and deployment were not tested. Wings was cross-compiled for Linux, but live provisioning, server lifecycle operations and monitoring remain unverified.
-- The npm audit reported 22 moderate findings in development dependencies and none in production dependencies. Compatible updates did not resolve the development findings.
+- Passed all 16 CI configurations covering PHP 8.2 through 8.5, MySQL 8 and 9, and MariaDB 10 and 11.
+- Passed frontend builds, unit tests, integration tests, PHP formatting checks and Docker image builds.
+- Passed the production Composer security audit after updating Guzzle.
+
+### Known limitations
+
+- Full Linux deployment and live Wings lifecycle validation remain outstanding.
+- The previous npm audit reported 22 moderate findings in development dependencies and none in production dependencies.
 - The MariaDB integration run skipped one MySQL-specific test for `partial_revokes`.
 
 ## Upstream history
